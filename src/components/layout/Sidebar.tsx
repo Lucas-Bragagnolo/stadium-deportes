@@ -73,7 +73,7 @@ export const Sidebar = () => {
                 onClick={closeSidebar}
                 className={linkClassName(`/productos/${category.slug}`)}
               >
-                <span className="text-lg">{category.icon}</span>
+                
                 <div>
                   <div className="font-medium">{category.name}</div>
                   <div className="text-xs text-secondary-500">{category.description}</div>

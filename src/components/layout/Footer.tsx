@@ -77,7 +77,7 @@ export const Footer = () => {
                     to={`/productos/${category.slug}`}
                     className="text-secondary-300 hover:text-primary-400 transition-colors flex items-center space-x-2"
                   >
-                    <span>{category.icon}</span>
+                    
                     <span>{category.name}</span>
                   </Link>
                 </li>

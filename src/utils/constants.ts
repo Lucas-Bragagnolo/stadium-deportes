@@ -30,49 +30,47 @@ export const APP_CONFIG = {
 } as const;
 
 // Categorías principales de productos de básquet
-export const BASKETBALL_CATEGORIES = [
+export type BasketballCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  image?: string;
+};
+
+export const BASKETBALL_CATEGORIES: BasketballCategory[] = [
   {
     id: 'MLA1276',
-    name: 'Zapatillas',
-    slug: 'zapatillas',
-    description: 'Zapatillas de básquet para todas las posiciones',
-    icon: '👟'
+    name: 'Soportes de Básquet',
+    slug: 'soportes-basquet',
+    description: 'Profesionales y para uso doméstico',
+    image: '/assets/categorias/aro-tablero.png'
   },
   {
     id: 'MLA409431',
     name: 'Pelotas',
     slug: 'pelotas',
     description: 'Pelotas oficiales y de entrenamiento',
-    icon: '🏀'
+    image: '/assets/categorias/pelotas.png'
   },
   {
     id: 'MLA409432',
-    name: 'Camisetas',
-    slug: 'camisetas',
-    description: 'Camisetas de equipos y entrenamiento',
-    icon: '👕'
+    name: 'Redes y protectores',
+    slug: 'redes-protectores',
+    description: 'Redes y protectores profesionales y para entrenamiento'
   },
   {
     id: 'MLA1071',
-    name: 'Shorts',
-    slug: 'shorts',
-    description: 'Shorts y pantalones deportivos',
-    icon: '🩳'
+    name: 'Accesorios',
+    slug: 'accesorios',
+    description: 'Accesorios y equipamiento adicional'
   },
   {
     id: 'MLA409433',
-    name: 'Accesorios',
-    slug: 'accesorios',
-    description: 'Accesorios y equipamiento adicional',
-    icon: '🎽'
+    name: 'Equipamiento Profesional',
+    slug: 'equipamiento-profesional',
+    description: 'Equipamiento profesional para jugadores y entrenadores'
   },
-  {
-    id: 'MLA409434',
-    name: 'Equipamiento',
-    slug: 'equipamiento',
-    description: 'Aros, tableros y equipamiento de cancha',
-    icon: '🏀'
-  }
 ] as const;
 
 // Tipos de servicios para cotizaciones

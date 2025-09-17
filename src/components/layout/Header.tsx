@@ -240,7 +240,7 @@ export const Header = () => {
                       onClick={() => handleCategoryClick(category.slug)}
                       className="w-full text-left px-4 py-2 text-secondary-700 hover:bg-primary-50 hover:text-primary-600 transition-colors flex items-center space-x-3"
                     >
-                      <span className="text-lg">{category.icon}</span>
+                      
                       <div>
                         <div className="font-medium">{category.name}</div>
                         <div className="text-sm text-secondary-500">{category.description}</div>
