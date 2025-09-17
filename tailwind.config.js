@@ -8,18 +8,18 @@ export default {
     extend: {
       colors: {
         // Paleta de colores inspirada en básquet
-        primary: {
-          50: '#fff7ed',
-          100: '#ffedd5',
-          200: '#fed7aa',
-          300: '#fdba74',
-          400: '#fb923c',
-          500: '#f97316', // Naranja principal
-          600: '#ea580c',
-          700: '#c2410c',
-          800: '#9a3412',
-          900: '#7c2d12',
-        },
+          primary: {
+            50: '#FFF5F5',
+            100: '#FFE3E3',
+            200: '#FFBDBD',
+            300: '#FF9B9B',
+            400: '#F86A6A',
+            500: '#FE3333', // Rojo principal
+            600: '#E12D39',
+            700: '#CF1124',
+            800: '#AB091E',
+            900: '#8A041A',
+          },
         secondary: {
           50: '#f8fafc',
           100: '#f1f5f9',

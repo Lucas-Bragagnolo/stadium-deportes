@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCartStore } from '../../store/cartStore';
+import logo from '../../assets/logo.jpg';
 import { useGlobalStore } from '../../store/globalStore';
 import { BASKETBALL_CATEGORIES } from '../../utils/constants';
 
@@ -65,20 +66,10 @@ export const Header = () => {
               {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
             
-            <Link 
-              to="/" 
-              className="flex items-center space-x-3 hover:opacity-80 transition-opacity"
-            >
-              <div className="bg-primary-500 text-white p-2 rounded-lg">
-                <Zap size={32} />
-              </div>
+            <Link to="/" className="flex items-center space-x-3 hover:opacity-80 transition-opacity" >
+
               <div>
-                <h1 className="text-2xl font-display font-bold text-secondary-900">
-                  Stadium Claudia
-                </h1>
-                <p className="text-sm text-secondary-600">
-                  Equipamiento de Básquet
-                </p>
+                <img src={logo} alt="Stadium Claudia" className="h-20 w-auto" />
               </div>
             </Link>
           </div>
