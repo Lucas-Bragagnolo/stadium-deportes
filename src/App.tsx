@@ -3,26 +3,14 @@ import { QueryProvider } from './providers/QueryProvider';
 import { AuthProvider } from './context/AuthContext';
 import { Layout } from './components/layout/Layout';
 import { Home } from './pages/Home';
+import { ProductsPage } from './pages/ProductsPage';
+import { CartPage } from './pages/CartPage';
 
 // Páginas (por ahora placeholders)
-const ProductsPage = () => (
-  <div className="container mx-auto px-4 py-8">
-    <h1 className="text-3xl font-bold mb-8">Productos</h1>
-    <p>Catálogo de productos en construcción...</p>
-  </div>
-);
-
 const QuotePage = () => (
   <div className="container mx-auto px-4 py-8">
     <h1 className="text-3xl font-bold mb-8">Cotizaciones</h1>
     <p>Formulario de cotizaciones en construcción...</p>
-  </div>
-);
-
-const CartPage = () => (
-  <div className="container mx-auto px-4 py-8">
-    <h1 className="text-3xl font-bold mb-8">Carrito de Compras</h1>
-    <p>Carrito en construcción...</p>
   </div>
 );
 
