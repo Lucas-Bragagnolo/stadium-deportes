@@ -6,8 +6,7 @@ import {
   Menu, 
   X, 
   User,
-  LogOut,
-  Zap
+  LogOut
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCartStore } from '../../store/cartStore';
@@ -23,17 +22,28 @@ export const Header = () => {
   
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showCategoriesMenu, setShowCategoriesMenu] = useState(false);
+  const [isSearchVisible, setIsSearchVisible] = useState(false);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       navigate(`/productos?q=${encodeURIComponent(searchQuery.trim())}`);
+      setIsSearchVisible(false); // Cerrar búsqueda móvil después de buscar
     }
   };
 
   const handleCategoryClick = (categorySlug: string) => {
     navigate(`/productos/${categorySlug}`);
     setShowCategoriesMenu(false);
+    setSidebarOpen(false); // Cerrar sidebar móvil
+  };
+
+  const toggleMobileSearch = () => {
+    setIsSearchVisible(!isSearchVisible);
+  };
+
+  const closeMobileSearch = () => {
+    setIsSearchVisible(false);
   };
 
   return (
@@ -69,7 +79,7 @@ export const Header = () => {
             <Link to="/" className="flex items-center space-x-3 hover:opacity-80 transition-opacity" >
 
               <div>
-                <img src={logo} alt="Stadium Claudia" className="h-20 w-auto" />
+                <img src={logo} alt="Stadium Claudia" className="h-16 w-auto" />
               </div>
             </Link>
           </div>
@@ -103,7 +113,16 @@ export const Header = () => {
           </div>
 
           {/* Acciones del usuario */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2">
+            {/* Botón de búsqueda móvil */}
+            <button
+              onClick={toggleMobileSearch}
+              className="md:hidden p-2 text-secondary-700 hover:text-primary-500 transition-colors"
+              aria-label="Búsqueda móvil"
+            >
+              <Search size={24} />
+            </button>
+
             {/* Carrito */}
             <Link
               to="/carrito"
@@ -175,32 +194,38 @@ export const Header = () => {
           </div>
         </div>
 
-        {/* Barra de búsqueda móvil */}
-        <div className="md:hidden mt-4">
-          <form onSubmit={handleSearch} className="flex">
-            <div className="relative flex-1">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Buscar productos..."
-                className="w-full px-4 py-2 pr-10 border border-secondary-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
-              />
+        {/* Barra de búsqueda móvil deslizable */}
+        <div className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+          isSearchVisible ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'
+        }`}>
+          <div className="p-4 bg-secondary-50 border-t border-secondary-200">
+            <form onSubmit={handleSearch} className="flex">
+              <div className="relative flex-1">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar productos..."
+                  className="w-full px-4 py-2 pr-10 border border-secondary-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  autoFocus={isSearchVisible}
+                />
+                <button
+                  type="button"
+                  onClick={closeMobileSearch}
+                  className="absolute right-0 top-0 h-full px-3 text-secondary-500 hover:text-red-500 transition-colors"
+                  aria-label="Cerrar búsqueda"
+                >
+                  <X size={18} />
+                </button>
+              </div>
               <button
                 type="submit"
-                className="absolute right-0 top-0 h-full px-3 text-secondary-500"
-                aria-label="Buscar"
+                className="bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-r-lg transition-colors"
               >
-                <Search size={18} />
+                Buscar
               </button>
-            </div>
-            <button
-              type="submit"
-              className="bg-primary-500 text-white px-4 py-2 rounded-r-lg"
-            >
-              Buscar
-            </button>
-          </form>
+            </form>
+          </div>
         </div>
       </div>
 
@@ -252,10 +277,17 @@ export const Header = () => {
             </div>
 
             <Link
-              to="/cotizaciones"
+              to="/equipamiento-profesional"
               className="hover:text-primary-400 transition-colors font-medium"
             >
-              Cotizaciones
+              Equipamiento Profesional
+            </Link>
+
+            <Link
+              to="/pisos-deportivos"
+              className="hover:text-primary-400 transition-colors font-medium"
+            >
+              Pisos Deportivos
             </Link>
             
             <Link
@@ -274,6 +306,176 @@ export const Header = () => {
           </div>
         </div>
       </nav>
+
+      {/* Sidebar móvil */}
+      <div className={`lg:hidden fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] bg-white shadow-2xl transform transition-transform duration-300 ease-in-out ${
+        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+      }`}>
+        {/* Header del sidebar */}
+        <div className="flex items-center justify-between p-4 border-b border-secondary-200 bg-primary-50">
+          <div className="flex items-center space-x-3">
+            <img src={logo} alt="Stadium Claudia" className="h-10 w-auto" />
+            <span className="font-semibold text-secondary-900">Menú</span>
+          </div>
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="p-2 hover:bg-primary-100 rounded-full transition-colors"
+            aria-label="Cerrar menú"
+          >
+            <X size={24} className="text-secondary-600" />
+          </button>
+        </div>
+
+        {/* Contenido del sidebar */}
+        <div className="flex flex-col h-full overflow-y-auto">
+          {/* Navegación principal */}
+          <div className="p-4">
+            <nav className="space-y-4">
+              <Link
+                to="/"
+                onClick={() => setSidebarOpen(false)}
+                className="block py-2 px-3 text-secondary-700 hover:bg-primary-50 hover:text-primary-600 rounded-lg transition-colors font-medium"
+              >
+                Inicio
+              </Link>
+
+              {/* Categorías */}
+              <div>
+                <div className="py-2 px-3 text-secondary-900 font-semibold">
+                  Categorías
+                </div>
+                <div className="ml-4 space-y-2">
+                  {BASKETBALL_CATEGORIES.map((category) => (
+                    <button
+                      key={category.id}
+                      onClick={() => handleCategoryClick(category.slug)}
+                      className="w-full text-left py-2 px-3 text-secondary-600 hover:bg-primary-50 hover:text-primary-600 rounded-lg transition-colors"
+                    >
+                      <div className="font-medium">{category.name}</div>
+                      <div className="text-sm text-secondary-500">{category.description}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <Link
+                to="/equipamiento-profesional"
+                onClick={() => setSidebarOpen(false)}
+                className="block py-2 px-3 text-secondary-700 hover:bg-primary-50 hover:text-primary-600 rounded-lg transition-colors font-medium"
+              >
+                Equipamiento Profesional
+              </Link>
+
+              <Link
+                to="/pisos-deportivos"
+                onClick={() => setSidebarOpen(false)}
+                className="block py-2 px-3 text-secondary-700 hover:bg-primary-50 hover:text-primary-600 rounded-lg transition-colors font-medium"
+              >
+                Pisos Deportivos
+              </Link>
+
+              <Link
+                to="/nosotros"
+                onClick={() => setSidebarOpen(false)}
+                className="block py-2 px-3 text-secondary-700 hover:bg-primary-50 hover:text-primary-600 rounded-lg transition-colors font-medium"
+              >
+                Nosotros
+              </Link>
+
+              <Link
+                to="/contacto"
+                onClick={() => setSidebarOpen(false)}
+                className="block py-2 px-3 text-secondary-700 hover:bg-primary-50 hover:text-primary-600 rounded-lg transition-colors font-medium"
+              >
+                Contacto
+              </Link>
+            </nav>
+          </div>
+
+          {/* Búsqueda móvil en sidebar */}
+          <div className="p-4 border-t border-secondary-200">
+            <h3 className="font-semibold text-secondary-900 mb-3">Buscar Productos</h3>
+            <form onSubmit={handleSearch}>
+              <div className="flex">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar productos..."
+                  className="flex-1 px-3 py-2 border border-secondary-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                />
+                <button
+                  type="submit"
+                  className="bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-r-lg transition-colors"
+                >
+                  <Search size={18} />
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Usuario / Login en sidebar */}
+          <div className="mt-auto p-4 border-t border-secondary-200 bg-secondary-50">
+            {isAuthenticated && user ? (
+              <div className="space-y-3">
+                <div className="flex items-center space-x-3 p-3 bg-white rounded-lg">
+                  <User size={24} className="text-secondary-700" />
+                  <div>
+                    <div className="font-medium text-secondary-900">
+                      {user.first_name || user.nickname}
+                    </div>
+                    <div className="text-sm text-secondary-600">Usuario</div>
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <Link
+                    to="/perfil"
+                    onClick={() => setSidebarOpen(false)}
+                    className="block py-2 px-3 text-secondary-700 hover:bg-white hover:text-primary-600 rounded-lg transition-colors"
+                  >
+                    Mi Perfil
+                  </Link>
+                  <Link
+                    to="/pedidos"
+                    onClick={() => setSidebarOpen(false)}
+                    className="block py-2 px-3 text-secondary-700 hover:bg-white hover:text-primary-600 rounded-lg transition-colors"
+                  >
+                    Mis Pedidos
+                  </Link>
+                  <button
+                    onClick={() => {
+                      logout();
+                      setSidebarOpen(false);
+                    }}
+                    className="w-full text-left py-2 px-3 text-red-600 hover:bg-red-50 rounded-lg transition-colors flex items-center space-x-2"
+                  >
+                    <LogOut size={16} />
+                    <span>Cerrar Sesión</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                onClick={() => setSidebarOpen(false)}
+                className="flex items-center justify-center space-x-2 bg-primary-500 hover:bg-primary-600 text-white py-3 px-4 rounded-lg transition-colors font-semibold w-full"
+              >
+                <User size={20} />
+                <span>Iniciar Sesión</span>
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Overlay para sidebar móvil */}
+      {sidebarOpen && (
+        <div
+          className="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-40"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
 
       {/* Click away para cerrar menus */}
       {(showUserMenu || showCategoriesMenu) && (

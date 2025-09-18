@@ -39,7 +39,7 @@ export const HeroSection = () => {
                 </Button>
               </Link>
               
-              <Link to="/cotizaciones">
+              <Link to="/equipamiento-profesional">
                 <Button 
                   variant="outline" 
                   size="lg" 

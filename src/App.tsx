@@ -5,14 +5,10 @@ import { Layout } from './components/layout/Layout';
 import { Home } from './pages/Home';
 import { ProductsPage } from './pages/ProductsPage';
 import { CartPage } from './pages/CartPage';
+import { ProfessionalEquipmentPage } from './pages/ProfessionalEquipmentPage';
+import { ProfessionalEquipmentDetailPage } from './pages/ProfessionalEquipmentDetailPage';
+import { ProfessionalFlooring } from './pages/ProfessionalFlooring';
 
-// Páginas (por ahora placeholders)
-const QuotePage = () => (
-  <div className="container mx-auto px-4 py-8">
-    <h1 className="text-3xl font-bold mb-8">Cotizaciones</h1>
-    <p>Formulario de cotizaciones en construcción...</p>
-  </div>
-);
 
 function App() {
   return (
@@ -24,7 +20,9 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/productos" element={<ProductsPage />} />
               <Route path="/productos/:category" element={<ProductsPage />} />
-              <Route path="/cotizaciones" element={<QuotePage />} />
+              <Route path="/equipamiento-profesional" element={<ProfessionalEquipmentPage />} />
+              <Route path="/equipamiento-profesional/:id" element={<ProfessionalEquipmentDetailPage />} />
+              <Route path="/pisos-deportivos" element={<ProfessionalFlooring />} />
               <Route path="/carrito" element={<CartPage />} />
               <Route path="/nosotros" element={<div className="p-8">Página en construcción</div>} />
               <Route path="/contacto" element={<div className="p-8">Página en construcción</div>} />

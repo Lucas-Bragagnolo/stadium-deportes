@@ -1,15 +1,15 @@
-import { HeroSection } from '../components/home/HeroSection';
-import { CategoriesSection } from '../components/home/CategoriesSection';
+import { HeroSlider } from '../components/home/HeroSlider';
+import { CategoriesCarousel } from '../components/home/CategoriesCarousel';
 import { FeaturedProducts } from '../components/home/FeaturedProducts';
 
 export const Home = () => {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <HeroSection />
+      <HeroSlider />
       
       {/* Categories Section */}
-      <CategoriesSection />
+      <CategoriesCarousel />
       
       {/* Featured Products */}
       <FeaturedProducts />
