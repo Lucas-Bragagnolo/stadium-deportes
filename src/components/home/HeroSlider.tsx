@@ -114,7 +114,7 @@ export const HeroSlider = () => {
                     </div>
                     
                     {/* Title */}
-                    <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold font-display leading-tight">
+                    <h1 className="font-display text-4xl md:text-6xl lg:text-7xl font-bold  leading-tight uppercase">
                       {slide.title}
                     </h1>
                     
@@ -225,6 +225,11 @@ export const HeroSlider = () => {
           <span className="text-sm font-medium">Scroll</span>
           <div className="w-px h-8 bg-white/30 animate-pulse" />
         </div>
+      </div>
+
+      {/* Prueba visual de fuente NBA Buks */}
+      <div className="prueba-nba-buks">
+        ¿Ves este texto con la fuente NBA Buks?
       </div>
     </section>
   );

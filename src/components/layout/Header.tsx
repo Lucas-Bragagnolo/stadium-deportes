@@ -64,7 +64,7 @@ export const Header = () => {
       </div>
 
       {/* Main header */}
-      <div className="container mx-auto px-4 py-4">
+      <div className="container mx-auto px-4 py-1">
         <div className="flex items-center justify-between">
           {/* Logo y toggle menu móvil */}
           <div className="flex items-center space-x-4">
