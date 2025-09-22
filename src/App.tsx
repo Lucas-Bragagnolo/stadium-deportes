@@ -14,7 +14,7 @@ function App() {
   return (
     <QueryProvider>
       <AuthProvider>
-        <Router>
+        <Router basename="/stadium-deportes">
           <Layout>
             <Routes>
               <Route path="/" element={<Home />} />

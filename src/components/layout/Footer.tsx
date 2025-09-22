@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import logo from '../../assets/logo.jpg';
 import { 
   Phone, 
   Mail, 
@@ -24,12 +25,9 @@ export const Footer = () => {
           {/* Información de la empresa */}
           <div className="space-y-4">
             <div className="flex items-center space-x-3">
-              <div className="bg-primary-500 p-2 rounded-lg">
-                <Zap size={24} />
-              </div>
+
               <div>
-                <h3 className="text-xl font-display font-bold">Stadium Claudia</h3>
-                <p className="text-secondary-300 text-sm">Equipamiento de Básquet</p>
+                <img src={logo} alt="Stadium deportes" className="w-24  mb-1" />              
               </div>
             </div>
             <p className="text-secondary-300 leading-relaxed">
@@ -225,7 +223,7 @@ export const Footer = () => {
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="text-secondary-400 text-sm">
-              © {currentYear} Stadium Claudia. Todos los derechos reservados.
+              © {currentYear} Stadium deportes. Todos los derechos reservados.
             </div>
             <div className="flex space-x-6 text-sm">
               <Link

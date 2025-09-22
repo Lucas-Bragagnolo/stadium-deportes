@@ -54,7 +54,7 @@ export const Header = () => {
           <div className="flex justify-between items-center text-sm">
             <div className="flex items-center space-x-4">
               <span>📞 +54 11 1234-5678</span>
-              <span>📧 info@stadiumclaudia.com</span>
+              <span>📧 info@stadiumdeportes.com</span>
             </div>
             <div className="hidden md:flex items-center space-x-4">
               <span>🚚 Envío gratis en compras superiores a $50.000</span>
@@ -79,7 +79,7 @@ export const Header = () => {
             <Link to="/" className="flex items-center space-x-3 hover:opacity-80 transition-opacity" >
 
               <div>
-                <img src={logo} alt="Stadium Claudia" className="h-16 w-auto" />
+                <img src={logo} alt="Stadium deportes" className="h-16 w-auto" />
               </div>
             </Link>
           </div>
@@ -185,10 +185,11 @@ export const Header = () => {
             ) : (
               <Link
                 to="/login"
-                className="flex items-center space-x-2 bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-lg transition-colors font-semibold"
+                className="relative p-2 text-secondary-700 hover:text-primary-500 transition-colors flex items-center"
+                aria-label="Iniciar sesión"
               >
-                <User size={20} />
-                <span className="hidden md:block">Iniciar Sesión</span>
+                <User size={24} />
+                <span className="hidden md:block font-semibold ml-2"></span>
               </Link>
             )}
           </div>
@@ -314,7 +315,7 @@ export const Header = () => {
         {/* Header del sidebar */}
         <div className="flex items-center justify-between p-4 border-b border-secondary-200 bg-primary-50">
           <div className="flex items-center space-x-3">
-            <img src={logo} alt="Stadium Claudia" className="h-10 w-auto" />
+            <img src={logo} alt="Stadium deportes" className="h-10 w-auto" />
             <span className="font-semibold text-secondary-900">Menú</span>
           </div>
           <button

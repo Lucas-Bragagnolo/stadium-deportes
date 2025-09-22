@@ -22,7 +22,7 @@ const HERO_SLIDES: HeroSlide[] = [
     description: "Descubre nuestra colección completa de equipamiento de básquet profesional. Desde pelotas oficiales hasta uniformes de alta calidad.",
     ctaText: "Ver Productos",
     ctaLink: "/productos",
-    backgroundImage: "/assets/juego-estrellas2.jpg",
+    backgroundImage: "/stadium-deportes/assets/juego-estrellas2.jpg",
     textColor: "text-white"
   },
   {
@@ -32,7 +32,7 @@ const HERO_SLIDES: HeroSlide[] = [
     description: "Instalamos pisos deportivos con certificación FIBA Level 1 y 2. La superficie perfecta para tu cancha profesional.",
     ctaText: "Conocer Más",
     ctaLink: "/pisos-deportivos",
-    backgroundImage: "/assets/cancha_parquet.jpg",
+    backgroundImage: "/stadium-deportes/assets/cancha_parquet.jpg",
     textColor: "text-white"
   },
   {
@@ -42,7 +42,7 @@ const HERO_SLIDES: HeroSlide[] = [
     description: "Aprovecha nuestras ofertas especiales en productos seleccionados. Calidad premium al mejor precio del mercado.",
     ctaText: "Ver Ofertas",
     ctaLink: "/productos?oferta=true",
-    backgroundImage: "/assets/juego-estrellas1.jpg",
+    backgroundImage: "/stadium-deportes/assets/juego-estrellas1.jpg",
     textColor: "text-white"
   }
 ];

@@ -34,8 +34,11 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['NBA Buks', 'Montserrat', 'system-ui', 'sans-serif'],
+        sans: ['Roboto', 'system-ui', 'sans-serif'],
+        display: ['Anton', 'Montserrat', 'system-ui', 'sans-serif'],
+      },
+      animation: {
+        'marquee': 'marquee 30s linear infinite',
       }
     },
   },

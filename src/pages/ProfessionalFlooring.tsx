@@ -50,25 +50,25 @@ const SUCCESS_CASES = [
     id: 1,
     title: "Estadio Olímpico de la Ciudad",
     description: "Instalación completa de 2,400 m² de piso deportivo profesional para competencias internacionales.",
-    image: "/assets/estadios/san-vicente.jpg"
+    image: "/stadium-deportes/assets/estadios/san-vicente.jpg"
   },
   {
     id: 2,
     title: "Club Atlético River Plate",
     description: "Renovación integral del piso de entrenamiento con tecnología anti-impacto de última generación.",
-    image: "/assets/estadios/club-gei.jpg"
+    image: "/stadium-deportes/assets/estadios/club-gei.jpg"
   },
   {
     id: 3,
     title: "Centro de Alto Rendimiento",
     description: "Múltiples canchas profesionales con sistema de amortiguación avanzado para entrenamientos de élite.",
-    image: "/assets/estadios/estadio-gimnasia-ituzaingo.jpg"
+    image: "/stadium-deportes/assets/estadios/estadio-gimnasia-ituzaingo.jpg"
   },
   {
     id: 4,
     title: "Universidad Nacional del Deporte",
     description: "Complejo deportivo universitario con 4 canchas profesionales certificadas FIBA Level 2.",
-    image: "/assets/estadios/polideportivo-islas-malvinas.jpg"
+    image: "/stadium-deportes/assets/estadios/polideportivo-islas-malvinas.jpg"
   }
 ];
 
@@ -107,20 +107,7 @@ export const ProfessionalFlooring = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Breadcrumb */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="container mx-auto px-4 py-4">
-          <nav className="flex items-center space-x-2 text-sm">
-            <Link to="/" className="text-gray-500 hover:text-primary-600">Inicio</Link>
-            <span className="text-gray-400">/</span>
-            <Link to="/equipamiento-profesional" className="text-gray-500 hover:text-primary-600">
-              Equipamiento Profesional
-            </Link>
-            <span className="text-gray-400">/</span>
-            <span className="text-gray-900 font-medium">Pisos Deportivos</span>
-          </nav>
-        </div>
-      </div>
+
 
       {/* Sección de Introducción */}
       <section className="bg-gradient-to-r from-primary-600 to-primary-800 text-white py-20">
@@ -158,7 +145,7 @@ export const ProfessionalFlooring = () => {
                 alt="Piso deportivo profesional en acción"
                 className="w-full h-full object-cover"
                 onError={(e) => {
-                  e.currentTarget.src = "/assets/estadios/club-gei.jpg";
+                  e.currentTarget.src = "/stadium-deportes/assets/estadios/club-gei.jpg";
                 }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
@@ -412,7 +399,7 @@ export const ProfessionalFlooring = () => {
                       </div>
                       <div>
                         <p className="font-semibold text-secondary-900">Email</p>
-                        <p className="text-gray-600">pisos@stadiumclaudia.com</p>
+                        <p className="text-gray-600">pisos@stadiumdeportes.com</p>
                       </div>
                     </div>
 

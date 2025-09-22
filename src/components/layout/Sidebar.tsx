@@ -158,7 +158,7 @@ export const Sidebar = () => {
       {/* Footer del sidebar */}
       <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-secondary-200 bg-secondary-50">
         <div className="text-center text-sm text-secondary-600">
-          <p className="font-semibold">Stadium Claudia</p>
+          <p className="font-semibold">Stadium deportes</p>
           <p>Equipamiento de Básquet</p>
         </div>
       </div>

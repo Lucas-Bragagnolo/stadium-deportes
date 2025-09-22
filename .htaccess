@@ -1,0 +1,6 @@
+RewriteEngine On
+RewriteBase /stadium-deportes/
+RewriteRule ^index\.html$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /stadium-deportes/index.html [L]

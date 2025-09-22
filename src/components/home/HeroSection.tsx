@@ -95,7 +95,7 @@ export const HeroSection = () => {
                   <div className="w-24 h-24 bg-primary-500 rounded-full flex items-center justify-center mx-auto mb-4">
                     <span className="text-4xl">🏀</span>
                   </div>
-                  <h3 className="text-xl font-bold mb-2">Stadium Claudia</h3>
+                  <h3 className="text-xl font-bold mb-2">Stadium deportes</h3>
                   <p className="opacity-80">Equipamiento Profesional</p>
                 </div>
               </div>

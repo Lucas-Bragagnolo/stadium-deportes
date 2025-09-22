@@ -14,18 +14,18 @@ export const MP_PUBLIC_KEY = import.meta.env.VITE_MP_PUBLIC_KEY || '';
 
 // Configuración de la aplicación
 export const APP_CONFIG = {
-  name: 'Stadium Claudia',
+  name: 'Stadium deportes',
   description: 'Tu tienda de equipamiento de básquet',
   version: '1.0.0',
   contact: {
-    email: 'info@stadiumclaudia.com',
+    email: 'info@stadiumdeportes.com',
     phone: '+54 11 1234-5678',
     whatsapp: '+54 11 1234-5678'
   },
   social: {
-    instagram: '@stadiumclaudia',
-    facebook: 'stadiumclaudia',
-    twitter: '@stadiumclaudia'
+    instagram: '@stadiumdeportes',
+    facebook: 'stadiumdeportes',
+    twitter: '@stadiumdeportes'
   }
 } as const;
 
@@ -144,7 +144,7 @@ export const COLORS = [
 export const CART_CONFIG = {
   maxItems: 50,
   maxQuantityPerItem: 10,
-  storageKey: 'stadium_claudia_cart',
+  storageKey: 'stadium_deportes_cart',
   autoSaveDelay: 1000 // ms
 } as const;
 

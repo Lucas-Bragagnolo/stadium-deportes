@@ -1,6 +1,8 @@
 import { HeroSlider } from '../components/home/HeroSlider';
 import { CategoriesCarousel } from '../components/home/CategoriesCarousel';
 import { FeaturedProducts } from '../components/home/FeaturedProducts';
+import { FlooringPartners } from '../components/home/FlooringPartners';
+import { BrandsMarquee } from '../components/home/BrandsMarquee';
 
 export const Home = () => {
   return (
@@ -13,6 +15,12 @@ export const Home = () => {
       
       {/* Featured Products */}
       <FeaturedProducts />
+      
+      {/* Flooring Partners */}
+      <FlooringPartners />
+      
+      {/* Brands Marquee */}
+      <BrandsMarquee />
       
       {/* Newsletter Subscription */}
       <section className="py-16 bg-gradient-to-r from-primary-600 to-primary-700">

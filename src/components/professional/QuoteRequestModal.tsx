@@ -263,7 +263,7 @@ export const QuoteRequestModal = ({ productId, onClose }: QuoteRequestModalProps
             </p>
             <div className="flex flex-col sm:flex-row gap-4 text-sm">
               <span>📞 +54 11 1234-5678</span>
-              <span>✉️ equipamiento@stadiumclaudia.com</span>
+              <span>✉️ equipamiento@stadiumdeportes.com</span>
               <span>💬 WhatsApp: +54 11 1234-5678</span>
             </div>
           </div>

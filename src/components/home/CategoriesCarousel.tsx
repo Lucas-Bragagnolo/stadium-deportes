@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface Category {
   id: string;
@@ -12,97 +11,53 @@ interface Category {
 }
 
 const CATEGORIES: Category[] = [
-  {
+    {
     id: '1',
-    name: 'Pelotas de Básquet',
-    description: 'Pelotas oficiales para profesionales y amateurs',
-    image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    link: '/productos?categoria=pelotas',
+    name: 'Soportes de Básquet',
+    description: 'de uso profesional y domestico',
+    image: '/stadium-deportes/soporte-basquet.png',
+    link: '/soportes-basquet',
+    productCount: 12
+  },
+  {
+    id: '3',
+    name: 'Tableros y Aros',
+    description: 'Tableros y aros de alta calidad para canchas profesionales',
+    image: '/stadium-deportes/tablero-outdoor.png',
+    link: '/productos?categoria=tableros-y-aros',
     productCount: 24
   },
   {
     id: '2',
-    name: 'Uniformes',
-    description: 'Camisetas y shorts de alta calidad',
-    image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    link: '/productos?categoria=uniformes',
+    name: 'Pelotas',
+    description: 'Pelotas de alta calidad para canchas profesionales',
+    image: '/stadium-deportes/pelotas-spalding.jpg',
+    link: '/productos?categoria=pelotas',
     productCount: 18
   },
   {
-    id: '3',
-    name: 'Calzado Deportivo',
-    description: 'Zapatillas especializadas para básquet',
-    image: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    link: '/productos?categoria=calzado',
+    id: '4',
+    name: 'Redes y protectores',
+    description: 'Redes y protectores de alta calidad para canchas profesionales',
+    image: '/stadium-deportes/aro-soporte-2.png',
+    link: '/productos?categoria=redes-y-protectores',
     productCount: 32
   },
   {
-    id: '4',
+    id: '5',
     name: 'Accesorios',
     description: 'Complementos y equipamiento adicional',
-    image: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+    image: '/stadium-deportes/accesorio.png',
     link: '/productos?categoria=accesorios',
     productCount: 45
-  },
-  {
-    id: '5',
-    name: 'Equipamiento de Cancha',
-    description: 'Aros, tableros y estructuras deportivas',
-    image: 'https://images.unsplash.com/photo-1594736797933-d0b2c2da808a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    link: '/equipamiento-profesional',
-    productCount: 12
-  },
-  {
-    id: '6',
-    name: 'Pisos Deportivos',
-    description: 'Superficie profesional certificada FIBA',
-    image: 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    link: '/pisos-deportivos',
-    productCount: 8
   }
+
 ];
 
 export const CategoriesCarousel = () => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [itemsPerView, setItemsPerView] = useState(4);
-
-  // Calcular items por vista según el tamaño de pantalla
-  useState(() => {
-    const updateItemsPerView = () => {
-      if (window.innerWidth < 640) {
-        setItemsPerView(1);
-      } else if (window.innerWidth < 768) {
-        setItemsPerView(2);
-      } else if (window.innerWidth < 1024) {
-        setItemsPerView(3);
-      } else {
-        setItemsPerView(4);
-      }
-    };
-
-    updateItemsPerView();
-    window.addEventListener('resize', updateItemsPerView);
-    return () => window.removeEventListener('resize', updateItemsPerView);
-  });
-
-  const maxIndex = Math.max(0, CATEGORIES.length - itemsPerView);
-  const canGoNext = currentIndex < maxIndex;
-  const canGoPrev = currentIndex > 0;
-
-  const nextSlide = () => {
-    if (canGoNext) {
-      setCurrentIndex(prev => prev + 1);
-    }
-  };
-
-  const prevSlide = () => {
-    if (canGoPrev) {
-      setCurrentIndex(prev => prev - 1);
-    }
-  };
 
   return (
-    <section className="py-16 bg-gray-50">
+    <section className="py-16 md:px-16 bg-gray-50">
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-12">
@@ -117,108 +72,36 @@ export const CategoriesCarousel = () => {
 
         {/* Carousel Container */}
         <div className="relative">
-          {/* Navigation Buttons */}
-          <button
-            onClick={prevSlide}
-            disabled={!canGoPrev}
-            className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full shadow-lg transition-all duration-300 ${
-              canGoPrev 
-                ? 'bg-white hover:bg-gray-50 text-secondary-900 hover:shadow-xl' 
-                : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-            }`}
-            aria-label="Categoría anterior"
-          >
-            <ChevronLeft size={24} />
-          </button>
-
-          <button
-            onClick={nextSlide}
-            disabled={!canGoNext}
-            className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full shadow-lg transition-all duration-300 ${
-              canGoNext 
-                ? 'bg-white hover:bg-gray-50 text-secondary-900 hover:shadow-xl' 
-                : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-            }`}
-            aria-label="Categoría siguiente"
-          >
-            <ChevronRight size={24} />
-          </button>
-
-          {/* Carousel Track */}
-          <div className="overflow-hidden mx-12">
-            <div 
-              className="flex transition-transform duration-500 ease-out"
-              style={{ 
-                transform: `translateX(-${currentIndex * (100 / itemsPerView)}%)`,
-                width: `${(CATEGORIES.length / itemsPerView) * 100}%`
-              }}
-            >
-              {CATEGORIES.map((category) => (
-                <div
-                  key={category.id}
-                  className="px-3"
-                  style={{ width: `${100 / CATEGORIES.length}%` }}
+          {/* Carousel Track - Scrollable */}
+          <div className="flex gap-3 sm:gap-4 md:gap-6 lg:gap-4 overflow-x-auto lg:overflow-hidden scrollbar-hide px-4 sm:px-8 md:px-12 lg:px-0 scroll-smooth">
+            {CATEGORIES.map((category) => (
+              <div
+                key={category.id}
+                className="flex-shrink-0 w-72 sm:w-80 md:w-96 lg:flex-1 lg:w-auto"
+              >
+                <Link
+                  to={category.link}
+                  className="group block bg-black overflow-hidden transition-all duration-300 transform hover:-translate-y-1 border border-gray-300"
                 >
-                  <Link
-                    to={category.link}
-                    className="group block bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2"
-                  >
-                    {/* Image */}
-                    <div className="relative h-48 overflow-hidden">
-                      <img
-                        src={category.image}
-                        alt={category.name}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                      
-                      {/* Product Count Badge */}
-                      <div className="absolute top-4 right-4">
-                        <span className="bg-primary-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
-                          {category.productCount} productos
-                        </span>
-                      </div>
+                  {/* Imagen y overlay */}
+                  <div className="relative h-80 sm:h-96 flex items-end justify-center">
+                    <img
+                      src={category.image}
+                      alt={category.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    {/* Overlay oscuro */}
+                    <div className="absolute inset-0 bg-black bg-opacity-40" />
+                    {/* Nombre de la categoría centrado */}
+                    <div className="absolute bottom-8 left-0 right-0 flex flex-col items-center">
+                        <h3 className="text-xl sm:text-2xl font-light text-white mb-2 drop-shadow-lg transition-all duration-300 group-hover:scale-110 group-hover:text-white relative">
+                          <span className="relative z-10">{category.name}</span>
+                          <span className="absolute left-1/2 -translate-x-1/2 bottom-0 w-0 h-0.5 bg-white rounded transition-all duration-300 group-hover:w-1/3"></span>
+                        </h3>
                     </div>
-
-                    {/* Content */}
-                    <div className="p-6">
-                      <h3 className="text-xl font-bold text-secondary-900 mb-2 group-hover:text-primary-600 transition-colors">
-                        {category.name}
-                      </h3>
-                      <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-                        {category.description}
-                      </p>
-                      
-                      {/* CTA */}
-                      <div className="flex items-center justify-between">
-                        <span className="text-primary-600 font-semibold group-hover:text-primary-700 transition-colors">
-                          Ver productos
-                        </span>
-                        <ArrowRight 
-                          size={16} 
-                          className="text-primary-600 group-hover:translate-x-1 transition-transform" 
-                        />
-                      </div>
-                    </div>
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Indicators */}
-          <div className="flex justify-center mt-8 space-x-2">
-            {Array.from({ length: maxIndex + 1 }).map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentIndex(index)}
-                className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                  index === currentIndex
-                    ? 'bg-primary-500 w-8'
-                    : 'bg-gray-300 hover:bg-gray-400'
-                }`}
-                aria-label={`Ir al grupo ${index + 1}`}
-              />
+                  </div>
+                </Link>
+              </div>
             ))}
           </div>
         </div>
@@ -227,7 +110,7 @@ export const CategoriesCarousel = () => {
         <div className="text-center mt-12">
           <Link
             to="/productos"
-            className="inline-flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-8 py-4 rounded-full font-semibold transition-all duration-300 transform hover:scale-105"
+            className="inline-flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold transition-all duration-300 transform hover:scale-105 text-sm sm:text-base"
           >
             Ver Todos los Productos
             <ArrowRight size={20} />
