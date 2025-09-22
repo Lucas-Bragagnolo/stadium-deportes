@@ -16,6 +16,7 @@ const MOCK_PRODUCTS: MLProduct[] = [
     id: 'MLA123456789',
     title: 'Tablero De Basquet Profesional FIBA Aro Rebatible Y Red',
     price: 2402500,
+    original_price: 2890000,
     currency_id: 'ARS',
     available_quantity: 50,
     sold_quantity: 25,
@@ -38,7 +39,7 @@ const MOCK_PRODUCTS: MLProduct[] = [
         max_size: '1200x1200'
       }
     ],
-    category_id: 'MLA409431',
+    category_id: 'MLA409430',
     attributes: [
       {
         id: 'BRAND',
@@ -77,72 +78,15 @@ const MOCK_PRODUCTS: MLProduct[] = [
     reviews: {
       rating_average: 4.5,
       total: 120
-    }
-  },
-  {
-    id: 'MLA987654321',
-    title: 'Aro de Basketball Profesional con Soporte',
-    price: 89999,
-    currency_id: 'ARS',
-    available_quantity: 10,
-    sold_quantity: 5,
-    condition: 'new',
-    permalink: 'https://articulo.mercadolibre.com.ar/MLA987654321',
-    thumbnail: '/aro-soporte.png',
-    pictures: [
-      {
-        id: '2',
-        url: '/aro-soporte.png',
-        secure_url: '/aro-soporte.png',
-        size: '500x500',
-        max_size: '1200x1200'
-      }
-    ],
-    category_id: 'MLA1276',
-    attributes: [
-      {
-        id: 'BRAND',
-        name: 'Marca',
-        value_name: 'Wilson',
-        values: [{ id: 'wilson', name: 'Wilson' }]
-      },
-      {
-        id: 'HEIGHT',
-        name: 'Altura',
-        value_name: '3.05m',
-        values: [{ id: '305cm', name: '3.05m' }]
-      },
-      {
-        id: 'SPORT',
-        name: 'Deporte',
-        value_name: 'Basquet',
-        values: [{ id: 'basketball', name: 'Basquet' }]
-      }
-    ],
-    seller: {
-      id: 12345,
-      nickname: 'STADIUM_DEPORTES',
-      car_dealer: false,
-      real_estate_agency: false,
-      tags: []
     },
-    shipping: {
-      free_shipping: false,
-      mode: 'me2',
-      tags: [],
-      dimensions: undefined,
-      local_pick_up: true
-    },
-    tags: ['good_quality_thumbnail'],
-    reviews: {
-      rating_average: 4.8,
-      total: 45
-    }
+    featured: true,
+    featured_order: 1
   },
   {
     id: 'MLA555666777',
     title: 'Basquet Tablero de Malla Metálica + Aro Semi Profesional + redes',
     price: 325000,
+    original_price: 450000,
     currency_id: 'ARS',
     available_quantity: 15,
     sold_quantity: 8,
@@ -179,7 +123,7 @@ const MOCK_PRODUCTS: MLProduct[] = [
         max_size: '1200x1200'
       }
     ],
-    category_id: 'MLA1276',
+    category_id: 'MLA409430',
     attributes: [
       {
         id: 'BRAND',
@@ -218,12 +162,15 @@ const MOCK_PRODUCTS: MLProduct[] = [
     reviews: {
       rating_average: 4.3,
       total: 78
-    }
+    },
+    featured: true,
+    featured_order: 2
   },
   {
     id: 'MLA111222333',
     title: 'Pelota De Basquet Molten Oficial Fiba N°7 B7g2000',
     price: 45500,
+    original_price: 52000,
     currency_id: 'ARS',
     available_quantity: 20,
     sold_quantity: 15,
@@ -239,7 +186,7 @@ const MOCK_PRODUCTS: MLProduct[] = [
         max_size: '1200x1200'
       }
     ],
-    category_id: 'MLA109027',
+    category_id: 'MLA409431',
     attributes: [
       {
         id: 'BRAND',
@@ -278,33 +225,49 @@ const MOCK_PRODUCTS: MLProduct[] = [
     reviews: {
       rating_average: 4.7,
       total: 89
-    }
+    },
+    featured: true,
+    featured_order: 3
   },
   {
     id: 'MLA444555666',
-    title: 'Set Completo Equipamiento Basquet Profesional',
-    price: 125999,
+    title: 'Red de Básquet de cadena 12 enganches ',
+    price: 41900,
     currency_id: 'ARS',
     available_quantity: 5,
     sold_quantity: 2,
     condition: 'new',
     permalink: 'https://articulo.mercadolibre.com.ar/MLA444555666',
-    thumbnail: '/set-basquet.jpg',
+    thumbnail: '/stadium-deportes/assets/productos-mock/red-cadena.webp',
     pictures: [
       {
         id: '5',
-        url: '/set-basquet.jpg',
-        secure_url: '/set-basquet.jpg',
+        url: '/stadium-deportes/assets/productos-mock/red-cadena.webp',
+        secure_url: '/stadium-deportes/assets/productos-mock/red-cadena.webp',
+        size: '500x500',
+        max_size: '1200x1200'
+      },
+        {
+        id: '6',
+        url: '/stadium-deportes/assets/productos-mock/red-cadena2.webp',
+        secure_url: '/stadium-deportes/assets/productos-mock/red-cadena2.webp',
+        size: '500x500',
+        max_size: '1200x1200'
+      },
+      {
+        id: '7',
+        url: '/stadium-deportes/assets/productos-mock/red-cadena3.webp',
+        secure_url: '/stadium-deportes/assets/productos-mock/red-cadena3.webp',
         size: '500x500',
         max_size: '1200x1200'
       }
     ],
-    category_id: 'MLA1276',
+    category_id: 'MLA409432',
     attributes: [
       {
         id: 'INCLUDES',
         name: 'Incluye',
-        value_name: 'Aro, Tablero, Soporte, Pelota',
+        value_name: 'red, cadena y enganche',
         values: [{ id: 'complete_set', name: 'Set Completo' }]
       },
       {
@@ -332,7 +295,135 @@ const MOCK_PRODUCTS: MLProduct[] = [
     reviews: {
       rating_average: 4.9,
       total: 23
-    }
+    },
+    featured: true,
+    featured_order: 4
+  },
+  {
+    id: 'MLA777888999',
+    title: 'Soporte de Básquet Profesional Regulable 2.60m a 3.05m',
+    price: 850000,
+    original_price: 950000,
+    currency_id: 'ARS',
+    available_quantity: 15,
+    sold_quantity: 8,
+    condition: 'new',
+    permalink: 'https://articulo.mercadolibre.com.ar/MLA777888999',
+    thumbnail: '/stadium-deportes/soporte-basquet.png',
+    pictures: [
+      {
+        id: '8',
+        url: '/stadium-deportes/soporte-basquet.png',
+        secure_url: '/stadium-deportes/soporte-basquet.png',
+        size: '500x500',
+        max_size: '1200x1200'
+      }
+    ],
+    category_id: 'MLA1276',
+    attributes: [
+      {
+        id: 'BRAND',
+        name: 'Marca',
+        value_name: 'Stadium Pro',
+        values: [{ id: 'stadium_pro', name: 'Stadium Pro' }]
+      },
+      {
+        id: 'HEIGHT_ADJUSTABLE',
+        name: 'Altura Regulable',
+        value_name: 'Sí',
+        values: [{ id: 'yes', name: 'Sí' }]
+      },
+      {
+        id: 'SPORT',
+        name: 'Deporte',
+        value_name: 'Basquet',
+        values: [{ id: 'basketball', name: 'Basquet' }]
+      }
+    ],
+    seller: {
+      id: 12345,
+      nickname: 'STADIUM_DEPORTES',
+      car_dealer: false,
+      real_estate_agency: false,
+      tags: []
+    },
+    shipping: {
+      free_shipping: true,
+      mode: 'me2',
+      tags: [],
+      dimensions: undefined,
+      local_pick_up: true
+    },
+    tags: ['good_quality_thumbnail', 'brand_verified'],
+    reviews: {
+      rating_average: 4.6,
+      total: 45
+    },
+    featured: true,
+    featured_order: 5
+  },
+  {
+    id: 'MLA999000111',
+    title: 'Set Completo Entrenamiento Básquet - Conos + Petos + Pelotas',
+    price: 125000,
+    original_price: 155000,
+    currency_id: 'ARS',
+    available_quantity: 30,
+    sold_quantity: 22,
+    condition: 'new',
+    permalink: 'https://articulo.mercadolibre.com.ar/MLA999000111',
+    thumbnail: '/stadium-deportes/accesorio.png',
+    pictures: [
+      {
+        id: '9',
+        url: '/stadium-deportes/accesorio.png',
+        secure_url: '/stadium-deportes/accesorio.png',
+        size: '500x500',
+        max_size: '1200x1200'
+      }
+    ],
+    category_id: 'MLA1071',
+    attributes: [
+      {
+        id: 'INCLUDES',
+        name: 'Incluye',
+        value_name: 'Conos, petos, pelotas',
+        values: [{ id: 'training_set', name: 'Set Entrenamiento' }]
+      },
+      {
+        id: 'QUANTITY',
+        name: 'Cantidad',
+        value_name: '15 piezas',
+        values: [{ id: '15_pieces', name: '15 piezas' }]
+      },
+      {
+        id: 'SPORT',
+        name: 'Deporte',
+        value_name: 'Basquet',
+        values: [{ id: 'basketball', name: 'Basquet' }]
+      }
+    ],
+    seller: {
+      id: 12345,
+      nickname: 'STADIUM_DEPORTES',
+      car_dealer: false,
+      real_estate_agency: false,
+      tags: []
+    },
+    shipping: {
+      free_shipping: true,
+      mode: 'me2',
+      tags: [],
+      dimensions: undefined,
+      local_pick_up: true
+    },
+    tags: ['good_quality_thumbnail', 'brand_verified'],
+    reviews: {
+      rating_average: 4.4,
+      total: 67
+    },
+    featured: true,
+    featured_order: 6
   }
 ];
 
@@ -600,12 +691,22 @@ Encontra todos nuestros artículos en la sección "Ver mas productos de este ven
     logger.debug('Mock API: getFeaturedProducts', limit);
     await this.delay();
 
-    // Devolver los productos más vendidos
-    const featured = [...MOCK_PRODUCTS]
-      .sort((a, b) => (b.sold_quantity || 0) - (a.sold_quantity || 0))
-      .slice(0, limit);
+    // Filtrar productos que tienen featured: true y ordenar por featured_order
+    const featuredProducts = MOCK_PRODUCTS
+      .filter(product => product.featured === true)
+      .sort((a, b) => (a.featured_order || 0) - (b.featured_order || 0));
 
-    return featured;
+    // Si no hay suficientes productos destacados, completar con los más vendidos
+    if (featuredProducts.length < limit) {
+      const nonFeatured = MOCK_PRODUCTS
+        .filter(product => !product.featured)
+        .sort((a, b) => (b.sold_quantity || 0) - (a.sold_quantity || 0))
+        .slice(0, limit - featuredProducts.length);
+      
+      return [...featuredProducts, ...nonFeatured];
+    }
+
+    return featuredProducts.slice(0, limit);
   }
 
   /**

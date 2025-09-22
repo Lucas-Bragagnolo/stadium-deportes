@@ -12,15 +12,19 @@ export const Home = () => {
       
       {/* Categories Section */}
       <CategoriesCarousel />
-      
-      {/* Featured Products */}
-      <FeaturedProducts />
-      
+
+      {/* Brands Marquee */}
+      <BrandsMarquee />
+
+            
       {/* Flooring Partners */}
       <FlooringPartners />
       
-      {/* Brands Marquee */}
-      <BrandsMarquee />
+      {/* Featured Products */}
+      <FeaturedProducts />
+
+      
+ 
       
       {/* Newsletter Subscription */}
       <section className="py-16 bg-gradient-to-r from-primary-600 to-primary-700">

@@ -46,32 +46,35 @@ export const BASKETBALL_CATEGORIES: BasketballCategory[] = [
     name: 'Soportes de Básquet',
     slug: 'soportes-basquet',
     description: 'Profesionales y para uso doméstico',
-    image: '/assets/categorias/aro-tablero.png'
+    image: '/stadium-deportes/soporte-basquet.png'
   },
   {
     id: 'MLA409431',
     name: 'Pelotas',
     slug: 'pelotas',
-    description: 'Pelotas oficiales y de entrenamiento',
-    image: '/assets/categorias/pelotas.png'
+    description: 'pelotas',
+    image: '/stadium-deportes/pelotas-spalding.jpg'
+  },
+  {
+    id: 'MLA409430',
+    name: 'Tableros y Aros',
+    slug: 'tableros-y-aros',
+    description: 'Tableros y aros de alta calidad para canchas profesionales',
+    image: '/stadium-deportes/volcada_1.png'
   },
   {
     id: 'MLA409432',
     name: 'Redes y protectores',
     slug: 'redes-protectores',
-    description: 'Redes y protectores profesionales y para entrenamiento'
+    description: 'Redes y protectores profesionales y para entrenamiento',
+    image: '/stadium-deportes/aro-soporte-2.png'
   },
   {
     id: 'MLA1071',
     name: 'Accesorios',
     slug: 'accesorios',
-    description: 'Accesorios y equipamiento adicional'
-  },
-  {
-    id: 'MLA409433',
-    name: 'Equipamiento Profesional',
-    slug: 'equipamiento-profesional',
-    description: 'Equipamiento profesional para jugadores y entrenadores'
+    description: 'Accesorios y equipamiento adicional',
+    image: '/stadium-deportes/accesorio.png'
   },
 ] as const;
 

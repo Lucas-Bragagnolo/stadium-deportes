@@ -10,12 +10,15 @@ import { ProfessionalEquipmentPage } from './pages/ProfessionalEquipmentPage';
 import { ProfessionalEquipmentDetailPage } from './pages/ProfessionalEquipmentDetailPage';
 import { ProfessionalFlooring } from './pages/ProfessionalFlooring';
 
+import ScrollToTop from './components/layout/ScrollToTop';
+
 
 function App() {
   return (
     <QueryProvider>
       <AuthProvider>
         <Router basename="/stadium-deportes">
+          <ScrollToTop />
           <Layout>
             <Routes>
               <Route path="/" element={<Home />} />

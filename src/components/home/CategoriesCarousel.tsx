@@ -1,58 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-
-interface Category {
-  id: string;
-  name: string;
-  description: string;
-  image: string;
-  link: string;
-  productCount: number;
-}
-
-const CATEGORIES: Category[] = [
-    {
-    id: '1',
-    name: 'Soportes de Básquet',
-    description: 'de uso profesional y domestico',
-    image: '/stadium-deportes/soporte-basquet.png',
-    link: '/soportes-basquet',
-    productCount: 12
-  },
-  {
-    id: '3',
-    name: 'Tableros y Aros',
-    description: 'Tableros y aros de alta calidad para canchas profesionales',
-    image: '/stadium-deportes/tablero-outdoor.png',
-    link: '/productos?categoria=tableros-y-aros',
-    productCount: 24
-  },
-  {
-    id: '2',
-    name: 'Pelotas',
-    description: 'Pelotas de alta calidad para canchas profesionales',
-    image: '/stadium-deportes/pelotas-spalding.jpg',
-    link: '/productos?categoria=pelotas',
-    productCount: 18
-  },
-  {
-    id: '4',
-    name: 'Redes y protectores',
-    description: 'Redes y protectores de alta calidad para canchas profesionales',
-    image: '/stadium-deportes/aro-soporte-2.png',
-    link: '/productos?categoria=redes-y-protectores',
-    productCount: 32
-  },
-  {
-    id: '5',
-    name: 'Accesorios',
-    description: 'Complementos y equipamiento adicional',
-    image: '/stadium-deportes/accesorio.png',
-    link: '/productos?categoria=accesorios',
-    productCount: 45
-  }
-
-];
+import { BASKETBALL_CATEGORIES } from '../../utils/constants';
 
 export const CategoriesCarousel = () => {
 
@@ -74,22 +22,28 @@ export const CategoriesCarousel = () => {
         <div className="relative">
           {/* Carousel Track - Scrollable */}
           <div className="flex gap-3 sm:gap-4 md:gap-6 lg:gap-4 overflow-x-auto lg:overflow-hidden scrollbar-hide px-4 sm:px-8 md:px-12 lg:px-0 scroll-smooth">
-            {CATEGORIES.map((category) => (
+            {BASKETBALL_CATEGORIES.map((category) => (
               <div
                 key={category.id}
                 className="flex-shrink-0 w-72 sm:w-80 md:w-96 lg:flex-1 lg:w-auto"
               >
                 <Link
-                  to={category.link}
+                  to={`/productos/${category.slug}`}
                   className="group block bg-black overflow-hidden transition-all duration-300 transform hover:-translate-y-1 border border-gray-300"
                 >
                   {/* Imagen y overlay */}
                   <div className="relative h-80 sm:h-96 flex items-end justify-center">
-                    <img
-                      src={category.image}
-                      alt={category.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
+                    {category.image ? (
+                      <img
+                        src={category.image}
+                        alt={category.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-primary-100 to-secondary-100 flex items-center justify-center">
+                        <span className="text-8xl text-primary-500 opacity-60">🏀</span>
+                      </div>
+                    )}
                     {/* Overlay oscuro */}
                     <div className="absolute inset-0 bg-black bg-opacity-40" />
                     {/* Nombre de la categoría centrado */}

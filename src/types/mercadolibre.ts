@@ -22,6 +22,9 @@ export interface MLProduct {
     rating_average: number;
     total: number;
   };
+  // Campos para productos destacados
+  featured?: boolean;
+  featured_order?: number;
 }
 
 export interface MLPicture {
