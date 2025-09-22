@@ -7,7 +7,6 @@ import {
   Instagram, 
   Facebook, 
   Twitter,
-  Zap,
   CreditCard,
   Truck,
   Shield

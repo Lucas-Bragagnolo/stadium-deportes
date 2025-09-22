@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import { Layout } from './components/layout/Layout';
 import { Home } from './pages/Home';
 import { ProductsPage } from './pages/ProductsPage';
+import { ProductDetailPage } from './pages/ProductDetailPage';
 import { CartPage } from './pages/CartPage';
 import { ProfessionalEquipmentPage } from './pages/ProfessionalEquipmentPage';
 import { ProfessionalEquipmentDetailPage } from './pages/ProfessionalEquipmentDetailPage';
@@ -20,6 +21,7 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/productos" element={<ProductsPage />} />
               <Route path="/productos/:category" element={<ProductsPage />} />
+              <Route path="/producto/:id" element={<ProductDetailPage />} />
               <Route path="/equipamiento-profesional" element={<ProfessionalEquipmentPage />} />
               <Route path="/equipamiento-profesional/:id" element={<ProfessionalEquipmentDetailPage />} />
               <Route path="/pisos-deportivos" element={<ProfessionalFlooring />} />

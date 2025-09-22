@@ -10,7 +10,7 @@ import {
   getSearchSuggestions,
   getRelatedProducts,
   searchBasketballProducts
-} from '../services/mercadolibre';
+} from '../services/api'; // Cambiado de mercadolibre a api
 
 // Query keys para React Query
 export const queryKeys = {

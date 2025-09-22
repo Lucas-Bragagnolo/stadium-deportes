@@ -109,6 +109,10 @@ export const ProductsPage = () => {
                     <span>
                       Mostrando {((currentPage - 1) * 50) + 1}-{Math.min(currentPage * 50, productsData.paging.total)} 
                       de {productsData.paging.total.toLocaleString()} productos
+                      {/* Debug info */}
+                      <span className="text-xs text-gray-400 ml-2">
+                        (Resultados: {productsData.results?.length || 0})
+                      </span>
                     </span>
                   ) : (
                     <span>Cargando productos...</span>

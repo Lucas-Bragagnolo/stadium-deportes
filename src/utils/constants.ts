@@ -1,12 +1,14 @@
-// URLs de la API de Mercado Libre
-export const ML_API_BASE_URL = 'https://api.mercadolibre.com';
+// URLs de la API (ahora configurables)
+import { API_CONFIG } from '../config/app';
+
+export const ML_API_BASE_URL = API_CONFIG.mercadolibre.baseUrl;
 export const ML_AUTH_URL = 'https://auth.mercadolibre.com.ar/authorization';
-export const ML_SITE_ID = 'MLA'; // Argentina
+export const ML_SITE_ID = API_CONFIG.mercadolibre.siteId;
 
 // Configuración OAuth de Mercado Libre
-export const ML_CLIENT_ID = import.meta.env.VITE_ML_CLIENT_ID || '';
-export const ML_CLIENT_SECRET = import.meta.env.VITE_ML_CLIENT_SECRET || '';
-export const ML_REDIRECT_URI = import.meta.env.VITE_ML_REDIRECT_URI || `${typeof window !== 'undefined' ? window.location.origin : ''}/auth/callback`;
+export const ML_CLIENT_ID = API_CONFIG.mercadolibre.clientId;
+export const ML_CLIENT_SECRET = API_CONFIG.mercadolibre.clientSecret;
+export const ML_REDIRECT_URI = API_CONFIG.mercadolibre.redirectUri;
 
 // URLs de Mercado Pago
 export const MP_BASE_URL = 'https://api.mercadopago.com';
