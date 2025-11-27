@@ -8,3 +8,4 @@ export { ResumenCheckout } from './ResumenCheckout';
 export { ResumenFinalPedido } from './ResumenFinalPedido';
 export { ResumenColapsableMobile } from './ResumenColapsableMobile';
 export { BarraAccionFija } from './BarraAccionFija';
+export { CheckoutAccordion } from './CheckoutAccordion';

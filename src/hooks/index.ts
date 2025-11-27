@@ -53,6 +53,19 @@ export {
   useDeportesWithCount,
 } from './useDeportes';
 
+// Hooks de equipamiento profesional
+export {
+  useProfessionalEquipment,
+  useProfessionalEquipmentDetail,
+  useEquipmentCategories,
+  useRelatedEquipment,
+  equipmentKeys,
+} from './useProfessionalEquipment';
+
+export {
+  useProfessionalEquipmentFilters,
+} from './useProfessionalEquipmentFilters';
+
 // Hooks existentes
 export { useProductVariants, useProductQuantity } from './useProduct';
 export { useCarrito } from './useCarrito';

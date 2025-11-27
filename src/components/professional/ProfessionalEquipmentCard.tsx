@@ -1,5 +1,5 @@
 import type { EquipamientoProfesional } from '../../data/professionalEquipment';
-import { Button } from '../ui/Button';
+import { ChevronRight } from 'lucide-react';
 
 interface ProfessionalEquipmentCardProps {
   equipment: EquipamientoProfesional;
@@ -12,169 +12,162 @@ export const ProfessionalEquipmentCard = ({
   onQuoteRequest,
   onClick 
 }: ProfessionalEquipmentCardProps) => {
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'jirafas': return 'bg-blue-100 text-blue-800';
-      case 'tableros-marcadores': return 'bg-green-100 text-green-800';
-      case 'pisos-deportivos': return 'bg-orange-100 text-orange-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getCategoryName = (category: string) => {
-    switch (category) {
-      case 'jirafas': return 'Jirafa Profesional';
-      case 'tableros-marcadores': return 'Tablero Marcador';
-      case 'pisos-deportivos': return 'Piso Deportivo';
-      default: return 'Equipamiento';
-    }
+  
+  const handleQuoteClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onQuoteRequest(equipment.id);
   };
 
   return (
     <div 
-      className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 cursor-pointer"
+      className="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 cursor-pointer"
+      onClick={onClick}
+    >
+      {/* Layout Horizontal en Mobile, puede ser vertical en desktop si se prefiere */}
+      <div className="flex flex-row">
+        {/* Imagen - Compacta en mobile */}
+        <div className="relative w-28 h-28 sm:w-36 sm:h-36 lg:w-44 lg:h-44 flex-shrink-0">
+          <img
+            src={equipment.imagenes[0]}
+            alt={equipment.nombre}
+            className="w-full h-full object-cover"
+          />
+          
+          {/* Badge de financiación - Solo icono en mobile */}
+          {equipment.financiacion && (
+            <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2">
+              <span className="bg-green-500 text-white p-1 sm:px-2 sm:py-0.5 rounded-full text-[10px] sm:text-xs font-medium flex items-center gap-1">
+                <span className="hidden sm:inline">Financiación</span>
+                <span className="sm:hidden">💳</span>
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Contenido */}
+        <div className="flex-1 p-3 sm:p-4 flex flex-col justify-between min-w-0">
+          {/* Header */}
+          <div>
+            {/* Título - Truncado en mobile */}
+            <h3 className="text-sm sm:text-base lg:text-lg font-semibold text-secondary-900 line-clamp-2 leading-tight mb-1">
+              {equipment.nombre}
+            </h3>
+            
+            {/* Descripción - Solo visible en pantallas grandes */}
+            <p className="hidden lg:block text-sm text-gray-500 line-clamp-2 mb-2">
+              {equipment.descripcion}
+            </p>
+            
+            {/* Tags compactos */}
+            <div className="flex flex-wrap gap-1 mb-2">
+              {equipment.instalacion && (
+                <span className="inline-flex items-center text-[10px] sm:text-xs text-green-700 bg-green-50 px-1.5 py-0.5 rounded">
+                  ✓ Instalación
+                </span>
+              )}
+              <span className="inline-flex items-center text-[10px] sm:text-xs text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">
+                {equipment.garantia}
+              </span>
+              <span className="hidden sm:inline-flex items-center text-[10px] sm:text-xs text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded">
+                {equipment.tiempoEntrega}
+              </span>
+            </div>
+          </div>
+
+          {/* Footer con acciones */}
+          <div className="flex items-center justify-between gap-2 mt-auto">
+            <button
+              onClick={handleQuoteClick}
+              className="text-xs sm:text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors whitespace-nowrap"
+            >
+              Cotizar
+            </button>
+            
+            <div className="flex items-center text-xs sm:text-sm text-gray-400 group-hover:text-primary-500 transition-colors">
+              <span className="hidden sm:inline mr-1">Ver más</span>
+              <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Versión de tarjeta más grande para desktop grid
+export const ProfessionalEquipmentCardLarge = ({ 
+  equipment, 
+  onQuoteRequest,
+  onClick 
+}: ProfessionalEquipmentCardProps) => {
+  
+  const handleQuoteClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onQuoteRequest(equipment.id);
+  };
+
+  return (
+    <div 
+      className="group bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100 cursor-pointer"
       onClick={onClick}
     >
       {/* Imagen */}
-      <div className="relative h-64 overflow-hidden">
+      <div className="relative h-48 overflow-hidden">
         <img
           src={equipment.imagenes[0]}
-          alt={`Imagen de equipamiento profesional ${equipment.nombre}`}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          alt={equipment.nombre}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
         
-        {/* Badge de categoría */}
-        <div className="absolute top-4 left-4">
-          <span className={`px-3 py-1 rounded-full text-sm font-medium ${getCategoryColor(equipment.categoria)}`}>
-            {getCategoryName(equipment.categoria)}
-          </span>
-        </div>
-
-        {/* Badge de financiación */}
-        {equipment.financiacion && (
-          <div className="absolute top-4 right-4">
-            <span className="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+        {/* Badges */}
+        <div className="absolute top-3 left-3 flex gap-2">
+          {equipment.financiacion && (
+            <span className="bg-green-500 text-white px-2.5 py-1 rounded-full text-xs font-medium shadow-sm">
               Financiación
             </span>
-          </div>
-        )}
+          )}
+          {equipment.instalacion && (
+            <span className="bg-blue-500 text-white px-2.5 py-1 rounded-full text-xs font-medium shadow-sm">
+              Instalación incluida
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Contenido */}
-      <div className="p-6">
-        {/* Título */}
-        <div className="mb-4">
-          <h3 className="text-xl font-bold text-secondary-900">
-            {equipment.nombre}
-          </h3>
-        </div>
-
-        {/* Descripción */}
-        <p className="text-gray-600 mb-4 line-clamp-3">
+      <div className="p-4">
+        <h3 className="text-lg font-semibold text-secondary-900 line-clamp-1 mb-2">
+          {equipment.nombre}
+        </h3>
+        
+        <p className="text-sm text-gray-500 line-clamp-2 mb-3">
           {equipment.descripcion}
         </p>
-
-        {/* Especificaciones destacadas */}
-        <div className="mb-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {/* Mostrar 2 especificaciones en móvil, 4 en pantallas más grandes */}
-            {equipment.especificaciones.slice(0, 2).map((spec, index) => (
-              <div key={index} className="text-sm">
-                <span className="font-medium text-gray-700">{spec.etiqueta}:</span>
-                <span className="text-gray-600 ml-1">{spec.valor}</span>
-              </div>
-            ))}
-            {/* Especificaciones adicionales solo en pantallas medianas y grandes */}
-            <div className="hidden md:contents">
-              {equipment.especificaciones.slice(2, 4).map((spec, index) => (
-                <div key={index + 2} className="text-sm">
-                  <span className="font-medium text-gray-700">{spec.etiqueta}:</span>
-                  <span className="text-gray-600 ml-1">{spec.valor}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+        
+        {/* Info rápida */}
+        <div className="flex items-center gap-3 text-xs text-gray-500 mb-4">
+          <span className="flex items-center gap-1">
+            <span>⏱</span> {equipment.tiempoEntrega}
+          </span>
+          <span className="flex items-center gap-1">
+            <span>🛡</span> {equipment.garantia}
+          </span>
         </div>
 
-        {/* Features destacados */}
-        <div className="mb-6">
-          <div className="flex flex-wrap gap-2">
-            {/* Mostrar 1 característica en móvil, 3 en pantallas más grandes */}
-            {equipment.caracteristicas.slice(0, 1).map((feature, index) => (
-              <span 
-                key={index}
-                className="bg-gray-100 text-gray-700 px-2 py-1 rounded text-sm"
-              >
-                {feature}
-              </span>
-            ))}
-            {/* Características adicionales solo en pantallas medianas y grandes */}
-            <div className="hidden md:contents">
-              {equipment.caracteristicas.slice(1, 3).map((feature, index) => (
-                <span 
-                  key={index + 1}
-                  className="bg-gray-100 text-gray-700 px-2 py-1 rounded text-sm"
-                >
-                  {feature}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Información adicional */}
-        <div className="grid grid-cols-2 gap-4 mb-6 text-sm">
-          <div className="flex items-center text-gray-600">
-            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>{equipment.tiempoEntrega}</span>
-          </div>
-          
-          <div className="flex items-center text-gray-600">
-            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>Garantía {equipment.garantia}</span>
-          </div>
-          
-          {equipment.instalacion && (
-            <div className="flex items-center text-green-600">
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-              </svg>
-              <span>Instalación incluida</span>
-            </div>
-          )}
-          
-          {equipment.financiacion && (
-            <div className="flex items-center text-blue-600">
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span>Financiación disponible</span>
-            </div>
-          )}
-        </div>
-
-        {/* Botones de acción */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Button 
-            onClick={() => onQuoteRequest(equipment.id)}
-            className="flex-1"
+        {/* Acciones */}
+        <div className="flex gap-2">
+          <button
+            onClick={handleQuoteClick}
+            className="flex-1 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium py-2.5 px-4 rounded-lg transition-colors"
           >
             Solicitar Cotización
-          </Button>
-          <Button 
-            variant="outline"
-            className="flex-1"
-            onClick={() => {
-              // Scroll a especificaciones o abrir modal de detalles
-              alert('Ver especificaciones completas (próximamente)');
-            }}
+          </button>
+          <button
+            onClick={onClick}
+            className="p-2.5 border border-gray-200 hover:border-primary-300 hover:bg-primary-50 rounded-lg transition-colors"
           >
-            Ver Detalles
-          </Button>
+            <ChevronRight size={18} className="text-gray-500" />
+          </button>
         </div>
       </div>
     </div>

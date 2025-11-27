@@ -7,6 +7,7 @@ import { FormularioDireccion } from '../components/checkout/FormularioDireccion'
 import { SelectorEnvio } from '../components/checkout/SelectorEnvio';
 import { ResumenCheckout } from '../components/checkout/ResumenCheckout';
 import { ResumenColapsableMobile } from '../components/checkout/ResumenColapsableMobile';
+import { CheckoutAccordion } from '../components/checkout/CheckoutAccordion';
 import { ToastContainer } from '../components/ui/Toast';
 import type { DatosContacto, DatosDireccion } from '../types/checkout';
 import { validarFormularioContacto, validarFormularioDireccion } from '../utils/validations';
@@ -64,6 +65,9 @@ export const Checkout: React.FC = () => {
   const [metodoEnvioValido, setMetodoEnvioValido] = useState(false);
 
   const [cuponAplicado, setCuponAplicado] = useState<{ codigo: string; descuento: number } | null>(null);
+
+  // Estado para controlar el acordeón - qué paso está abierto
+  const [pasoActivo, setPasoActivo] = useState<'contacto' | 'direccion' | 'envio'>('contacto');
 
   const handleChangeDireccion = (field: string, value: string | boolean) => {
     setDatosDireccion(prev => {
@@ -249,46 +253,96 @@ export const Checkout: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 lg:p-8">
-              <div className="mb-6">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                  <span className="text-primary-600">1.</span> Datos de Contacto
-                </h2>
-              </div>
+          <div className="lg:col-span-7 space-y-4">
+            {/* Paso 1: Datos de Contacto */}
+            <CheckoutAccordion
+              step={{
+                id: 'contacto',
+                numero: 1,
+                titulo: 'Datos de Contacto',
+                completado: formularioContactoValido && pasoActivo !== 'contacto',
+                habilitado: true,
+                resumen: formularioContactoValido ? datosContacto.email : undefined
+              }}
+              isOpen={pasoActivo === 'contacto'}
+              onToggle={() => setPasoActivo('contacto')}
+              onContinue={() => {
+                if (formularioContactoValido) {
+                  setPasoActivo('direccion');
+                }
+              }}
+              continueDisabled={!formularioContactoValido}
+              continueLabel="Continuar a Dirección"
+            >
               <FormularioContacto
                 datos={datosContacto}
                 onChange={setDatosContacto}
                 errores={errores.contacto || {}}
                 onValidate={() => formularioContactoValido}
               />
-            </div>
+            </CheckoutAccordion>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 lg:p-8">
-              <div className="mb-6">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                  <span className="text-primary-600">2.</span> Dirección de Entrega
-                </h2>
-              </div>
+            {/* Paso 2: Dirección de Entrega */}
+            <CheckoutAccordion
+              step={{
+                id: 'direccion',
+                numero: 2,
+                titulo: 'Dirección de Entrega',
+                completado: formularioDireccionValido && pasoActivo !== 'direccion',
+                habilitado: formularioContactoValido,
+                resumen: formularioDireccionValido 
+                  ? `${datosDireccion.datosEntrega.calle} ${datosDireccion.datosEntrega.numero}, ${datosDireccion.datosEntrega.ciudad}`
+                  : undefined
+              }}
+              isOpen={pasoActivo === 'direccion'}
+              onToggle={() => {
+                if (formularioContactoValido) {
+                  setPasoActivo('direccion');
+                }
+              }}
+              onContinue={() => {
+                if (formularioDireccionValido) {
+                  setPasoActivo('envio');
+                }
+              }}
+              continueDisabled={!formularioDireccionValido}
+              continueLabel="Continuar a Envío"
+            >
               <FormularioDireccion
                 datos={datosDireccion}
                 onChange={handleChangeDireccion}
                 errores={errores.direccion || {}}
                 onValidate={() => formularioDireccionValido}
               />
-            </div>
+            </CheckoutAccordion>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 lg:p-8">
-              <div className="mb-6">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                  <span className="text-primary-600">3.</span> Método de Envío
-                </h2>
-              </div>
+            {/* Paso 3: Método de Envío */}
+            <CheckoutAccordion
+              step={{
+                id: 'envio',
+                numero: 3,
+                titulo: 'Método de Envío',
+                completado: metodoEnvioValido && pasoActivo !== 'envio',
+                habilitado: formularioContactoValido && formularioDireccionValido,
+                resumen: metodoEnvio === 'retiro' 
+                  ? 'Retiro por el local - Gratis'
+                  : metodoEnvio === 'domicilio'
+                    ? 'Envío a domicilio - $2.500'
+                    : undefined
+              }}
+              isOpen={pasoActivo === 'envio'}
+              onToggle={() => {
+                if (formularioContactoValido && formularioDireccionValido) {
+                  setPasoActivo('envio');
+                }
+              }}
+              showContinueButton={false}
+            >
               <SelectorEnvio
                 seleccionado={metodoEnvio}
                 onSelect={setMetodoEnvio}
               />
-            </div>
+            </CheckoutAccordion>
           </div>
 
           <div className="hidden lg:block lg:col-span-5">

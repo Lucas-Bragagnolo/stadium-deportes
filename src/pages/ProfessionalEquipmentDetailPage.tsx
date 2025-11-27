@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { EQUIPAMIENTO_PROFESIONAL } from '../data/professionalEquipment';
+import { useProfessionalEquipmentDetail } from '../hooks/useProfessionalEquipment';
 import { Button } from '../components/ui/Button';
 import { QuoteRequestModal } from '../components/professional/QuoteRequestModal';
+import { Loader } from '../components/ui/Loader';
 
 export const ProfessionalEquipmentDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -10,9 +11,21 @@ export const ProfessionalEquipmentDetailPage = () => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [showQuoteModal, setShowQuoteModal] = useState(false);
 
-  const equipment = EQUIPAMIENTO_PROFESIONAL.find(item => item.id === id);
+  // Usar el hook para obtener datos de la API
+  const { data: equipment, isLoading, error } = useProfessionalEquipmentDetail(id);
 
-  if (!equipment) {
+  // Estado de carga
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-4">
+        <Loader size="lg" />
+        <p className="text-gray-600">Cargando producto...</p>
+      </div>
+    );
+  }
+
+  // Error o producto no encontrado
+  if (error || !equipment) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">

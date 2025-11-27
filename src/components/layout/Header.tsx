@@ -9,11 +9,13 @@ import {
 import logo from '../../assets/logo.jpg';
 import { BadgeCarrito, MiniCarrito } from '../carrito/MiniCarrito';
 import { DEPORTES } from '../../utils/constants';
+import { SearchBar } from './SearchBar';
 
 export const Header = () => {
   const [showCategoriesMenu, setShowCategoriesMenu] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showMiniCarrito, setShowMiniCarrito] = useState(false);
+  const [showMobileSearch, setShowMobileSearch] = useState(false);
 
   const handleCategoryClick = () => {
     // Solo cerrar menus, sin navegación
@@ -59,32 +61,24 @@ export const Header = () => {
             </Link>
           </div>
 
-          {/* Barra de búsqueda decorativa */}
+          {/* Barra de búsqueda funcional */}
           <div className="hidden md:flex flex-1 max-w-2xl mx-8">
-            <div className="flex w-full">
-              <div className="relative flex-1">
-                <input
-                  type="text"
-                  placeholder="Buscar productos de básquet..."
-                  className="w-full px-4 py-3 pr-12 border border-secondary-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  disabled
-                />
-                <div className="absolute right-0 top-0 h-full px-4 text-secondary-500 flex items-center">
-                  <Search size={20} />
-                </div>
-              </div>
-              <div className="bg-primary-500 text-white px-6 py-3 rounded-r-lg font-semibold flex items-center">
-                Buscar
-              </div>
-            </div>
+            <SearchBar 
+              placeholder="Buscar productos y equipamiento..." 
+              className="w-full"
+            />
           </div>
 
           {/* Acciones del usuario */}
           <div className="flex items-center space-x-2">
             {/* Botón de búsqueda móvil */}
-            <div className="md:hidden p-2 text-secondary-700 transition-colors">
-              <Search size={24} />
-            </div>
+            <button 
+              onClick={() => setShowMobileSearch(!showMobileSearch)}
+              className="md:hidden p-2 text-secondary-700 hover:text-primary-600 transition-colors"
+              aria-label="Buscar"
+            >
+              {showMobileSearch ? <X size={24} /> : <Search size={24} />}
+            </button>
 
             {/* Carrito funcional */}
             <div className="relative">
@@ -106,27 +100,18 @@ export const Header = () => {
           </div>
         </div>
 
-        {/* Barra de búsqueda móvil decorativa - oculta por defecto */}
-        <div className="md:hidden hidden">
-          <div className="p-4 bg-secondary-50 border-t border-secondary-200">
-            <div className="flex">
-              <div className="relative flex-1">
-                <input
-                  type="text"
-                  placeholder="Buscar productos..."
-                  className="w-full px-4 py-2 pr-10 border border-secondary-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
-                  disabled
-                />
-                <div className="absolute right-0 top-0 h-full px-3 text-secondary-500 flex items-center">
-                  <X size={18} />
-                </div>
-              </div>
-              <div className="bg-primary-500 text-white px-4 py-2 rounded-r-lg flex items-center">
-                Buscar
-              </div>
+        {/* Barra de búsqueda móvil funcional */}
+        {showMobileSearch && (
+          <div className="md:hidden animate-fadeIn">
+            <div className="p-4 bg-secondary-50 border-t border-secondary-200">
+              <SearchBar 
+                placeholder="Buscar productos y equipamiento..." 
+                isMobile={true}
+                onClose={() => setShowMobileSearch(false)}
+              />
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Navegación principal */}
@@ -173,6 +158,13 @@ export const Header = () => {
                 </div>
               )}
             </div>
+
+            <Link
+              to="/productos"
+              className="hover:text-primary-400 transition-colors font-medium"
+            >
+              Tienda
+            </Link>
 
             <Link
               to="/equipamiento-profesional"
@@ -251,6 +243,14 @@ export const Header = () => {
                 Inicio
               </Link>
 
+              <Link
+                to="/productos"
+                onClick={() => setSidebarOpen(false)}
+                className="block py-2 px-3 text-secondary-700 hover:bg-primary-50 hover:text-primary-600 rounded-lg transition-colors font-medium"
+              >
+                Tienda
+              </Link>
+
               {/* Categorías */}
               <div>
                 <div className="py-2 px-3 text-secondary-900 font-semibold">
@@ -258,14 +258,17 @@ export const Header = () => {
                 </div>
                 <div className="ml-4 space-y-2">
                   {DEPORTES.map((category) => (
-                    <button
+                    <Link
                       key={category.id}
-                      onClick={() => handleCategoryClick()}
-                      className="w-full text-left py-2 px-3 text-secondary-600 hover:bg-primary-50 hover:text-primary-600 rounded-lg transition-colors"
+                      to={`/productos?deportes=${category.name}`}
+                      onClick={() => setSidebarOpen(false)}
+                      className="w-full block py-2 px-3 text-secondary-600 hover:bg-primary-50 hover:text-primary-600 rounded-lg transition-colors"
                     >
-                      <div className="font-medium">{category.name}</div>
-                      
-                    </button>
+                      <div className="flex items-center space-x-2">
+                        <span>{category.icon}</span>
+                        <span className="font-medium">{category.name}</span>
+                      </div>
+                    </Link>
                   ))}
                 </div>
               </div>
@@ -320,20 +323,14 @@ export const Header = () => {
             </nav>
           </div>
 
-          {/* Búsqueda móvil en sidebar - decorativa */}
+          {/* Búsqueda móvil en sidebar - funcional */}
           <div className="p-4 border-t border-secondary-200">
             <h3 className="font-semibold text-secondary-900 mb-3">Buscar Productos</h3>
-            <div className="flex">
-              <input
-                type="text"
-                placeholder="Buscar productos..."
-                className="flex-1 px-3 py-2 border border-secondary-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
-                disabled
-              />
-              <div className="bg-primary-500 text-white px-4 py-2 rounded-r-lg flex items-center">
-                <Search size={18} />
-              </div>
-            </div>
+            <SearchBar 
+              placeholder="Buscar productos..." 
+              isMobile={true}
+              onClose={() => setSidebarOpen(false)}
+            />
           </div>
 
           {/* Usuario decorativo en sidebar */}

@@ -15,6 +15,7 @@ export { categoryService } from './categoryService';
 export { brandService } from './brandService';
 export { collectionService } from './collectionService';
 export { deporteService } from './deporteService';
+export { professionalEquipmentService } from './professionalEquipmentService';
 
 // Default export del servicio principal
 export { productService as default } from './productService';
