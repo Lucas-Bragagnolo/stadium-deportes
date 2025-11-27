@@ -1,29 +1,16 @@
-import { EQUIPMENT_CATEGORIES } from '../../data/professionalEquipment';
+import { CATEGORIAS_EQUIPAMIENTO } from '../../data/professionalEquipment';
 
 interface ProfessionalEquipmentFiltersProps {
   selectedCategory: string;
   onCategoryChange: (category: string) => void;
-  priceRange: { min: number; max: number };
-  onPriceRangeChange: (range: { min: number; max: number }) => void;
 }
 
 export const ProfessionalEquipmentFilters = ({
   selectedCategory,
-  onCategoryChange,
-  priceRange,
-  onPriceRangeChange
+  onCategoryChange
 }: ProfessionalEquipmentFiltersProps) => {
-  const priceRanges = [
-    { label: 'Todos los precios', min: 0, max: 5000000 },
-    { label: 'Hasta $500,000', min: 0, max: 500000 },
-    { label: '$500,000 - $1,000,000', min: 500000, max: 1000000 },
-    { label: '$1,000,000 - $2,000,000', min: 1000000, max: 2000000 },
-    { label: 'Más de $2,000,000', min: 2000000, max: 5000000 }
-  ];
-
   const clearFilters = () => {
     onCategoryChange('');
-    onPriceRangeChange({ min: 0, max: 5000000 });
   };
 
   return (
@@ -61,7 +48,7 @@ export const ProfessionalEquipmentFilters = ({
             <span className="text-gray-700">Todas las categorías</span>
           </label>
           
-          {EQUIPMENT_CATEGORIES.map((category) => (
+          {CATEGORIAS_EQUIPAMIENTO.map((category) => (
             <label key={category.id} className="flex items-center cursor-pointer">
               <input
                 type="radio"
@@ -78,34 +65,8 @@ export const ProfessionalEquipmentFilters = ({
                   <div className="w-2 h-2 rounded-full bg-primary-500"></div>
                 )}
               </div>
-              <span className="text-2xl mr-2">{category.icon}</span>
-              <span className="text-gray-700">{category.name}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Filtro por rango de precio */}
-      <div className="mb-8">
-        <h3 className="font-medium text-secondary-900 mb-4">Rango de Precios</h3>
-        <div className="space-y-3">
-          {priceRanges.map((range, index) => (
-            <label key={index} className="flex items-center cursor-pointer">
-              <input
-                type="radio"
-                name="priceRange"
-                checked={priceRange.min === range.min && priceRange.max === range.max}
-                onChange={() => onPriceRangeChange({ min: range.min, max: range.max })}
-                className="sr-only"
-              />
-              <div className={`w-4 h-4 rounded-full border-2 mr-3 flex items-center justify-center ${
-                priceRange.min === range.min && priceRange.max === range.max ? 'border-primary-500' : 'border-gray-300'
-              }`}>
-                {priceRange.min === range.min && priceRange.max === range.max && (
-                  <div className="w-2 h-2 rounded-full bg-primary-500"></div>
-                )}
-              </div>
-              <span className="text-gray-700">{range.label}</span>
+              <span className="text-2xl mr-2">{category.icono}</span>
+              <span className="text-gray-700">{category.nombre}</span>
             </label>
           ))}
         </div>

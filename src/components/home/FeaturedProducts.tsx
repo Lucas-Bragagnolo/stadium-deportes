@@ -1,103 +1,86 @@
-import { useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useFeaturedProducts } from '../../hooks/useFeaturedProducts';
-import { ProductCard } from '../ui/ProductCard';
-import { ProductCardSkeleton } from '../ui/ProductCardSkeleton';
-import { Button } from '../ui/Button';
+import React, { useRef, useState } from "react";
+import { gsap } from "gsap";
+import { useGSAP } from "@gsap/react";
+import type { Producto } from "../../types/producto";
+import { ProductCard } from "../ui/ProductCard";
+import "./FeaturedProducts.css"; // Crea este archivo para los estilos
 
-export const FeaturedProducts = () => {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  
-  // Usar el hook personalizado para productos destacados
-  const { data: products = [], isLoading: loading, error } = useFeaturedProducts({ limit: 6 });
+interface FeaturedProductsProps {
+  productos: Producto[];
+}
 
-  const scrollLeft = () => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollBy({ left: -320, behavior: 'smooth' });
-    }
+const FeaturedProducts: React.FC<FeaturedProductsProps> = ({ productos }) => {
+  const destacados = productos.filter((p) => p.destacado);
+  const [index, setIndex] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  // Calcula cuántos productos mostrar según el tamaño de pantalla
+  const getVisibleCount = () => {
+    if (window.innerWidth >= 1200) return 5;
+    if (window.innerWidth >= 900) return 4;
+    if (window.innerWidth >= 600) return 2.5;
+    return 1.2;
   };
 
-  const scrollRight = () => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollBy({ left: 320, behavior: 'smooth' });
-    }
-  };
+  const [visibleCount, setVisibleCount] = useState(getVisibleCount());
+
+  React.useEffect(() => {
+    const handleResize = () => setVisibleCount(getVisibleCount());
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // GSAP animación al mover el slider
+  useGSAP(
+    () => {
+      if (trackRef.current) {
+        gsap.to(trackRef.current, {
+          x: `-${(index * 100) / visibleCount}%`,
+          duration: 0.5,
+          ease: "power2.out",
+        });
+      }
+    },
+    { dependencies: [index, visibleCount] }
+  );
+
+  const maxIndex = Math.max(0, destacados.length - Math.floor(visibleCount));
+
+  const next = () => setIndex((prev) => (prev < maxIndex ? prev + 1 : prev));
+  const prev = () => setIndex((prev) => (prev > 0 ? prev - 1 : prev));
+
+  if (destacados.length === 0) return null;
 
   return (
-    <section className="py-16 md:px-20 bg-secondary-50">
-      <div className="container mx-auto px-4">
-        {/* Header de la sección */}
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold font-display text-secondary-900 mb-4">
-            Productos Destacados
-          </h2>
-          <p className="text-xl text-secondary-600 max-w-2xl mx-auto">
-            Los productos más vendidos de nuestra tienda
-          </p>
-        </div>
-
-        {/* Manejo de error */}
-        {error && (
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center space-x-2 bg-red-50 text-red-600 px-4 py-3 rounded-lg">
-              <AlertCircle className="w-5 h-5" />
-              <span>Error al cargar productos destacados. Intentando nuevamente...</span>
-            </div>
-          </div>
-        )}
-
-        {/* Carousel Container */}
-        <div className="relative my-5 ">
-          {/* Controles de navegación - Solo desktop */}
-          <button
-            onClick={scrollLeft}
-            className="hidden lg:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white shadow-lg rounded-full items-center justify-center hover:bg-secondary-50 transition-colors"
-          >
-            <ChevronLeft size={24} className="text-secondary-600" />
-          </button>
-          
-          <button
-            onClick={scrollRight}
-            className="hidden lg:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white shadow-lg rounded-full items-center justify-center hover:bg-secondary-50 transition-colors"
-          >
-            <ChevronRight size={24} className="text-secondary-600" />
-          </button>
-
-          {/* Carousel Track - Scrollable */}
-          <div 
-            ref={scrollRef}
-            className="flex gap-4 sm:gap-6 overflow-x-auto lg:overflow-hidden scrollbar-hide px-4 sm:px-8 md:px-12 lg:px-0 scroll-smooth"
-          >
-            {loading ? (
-              // Skeletons mientras carga
-              Array.from({ length: 6 }).map((_, index) => (
-                <div key={index} className="flex-shrink-0 w-72 sm:w-80 md:w-96 lg:w-80">
-                  <ProductCardSkeleton />
-                </div>
-              ))
-            ) : (
-              products.map((product) => (
-                <div
-                  key={product.id}
-                  className="flex-shrink-0 w-72 sm:w-80 md:w-96 lg:w-80"
-                >
-                  <ProductCard product={product} />
-                </div>
-              ))
-            )}
+    <section className="featured-products-section">
+      <h2 className="text-center text-2xl font-bold mb-6">Productos Destacados</h2>
+      <div className="slider-container">
+        <button className="slider-btn" onClick={prev} disabled={index === 0}>
+          {"<"}
+        </button>
+        <div className="slider-viewport">
+          <div className="slider-track" ref={trackRef}>
+            {destacados.map((producto) => (
+              <div
+                className="slider-item"
+                key={producto.id}
+                style={{ flex: `0 0 ${100 / visibleCount}%` }}
+              >
+                <ProductCard product={producto} />
+              </div>
+            ))}
           </div>
         </div>
-
-        {/* Botón para ver más productos */}
-        <div className="text-center">
-          <Link to="/productos">
-            <Button size="lg" variant="outline" className="shadow-lg my-10">
-              Ver Todos los Productos
-            </Button>
-          </Link>
-        </div>
+        <button
+          className="slider-btn"
+          onClick={next}
+          disabled={index === maxIndex}
+        >
+          {">"}
+        </button>
       </div>
     </section>
   );
 };
+
+export default FeaturedProducts;

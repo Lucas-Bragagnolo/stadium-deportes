@@ -5,4 +5,20 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   base: '/stadium-deportes/',
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Vendor chunks - librerías externas
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-ui': ['lucide-react'],
+          'vendor-query': ['@tanstack/react-query'],
+          'vendor-carousel': ['swiper', 'embla-carousel-react', 'embla-carousel-autoplay'],
+          'vendor-animation': ['gsap', '@gsap/react'],
+        }
+      }
+    },
+    // Aumentar ligeramente el límite para evitar warnings innecesarios
+    chunkSizeWarningLimit: 550
+  }
 })

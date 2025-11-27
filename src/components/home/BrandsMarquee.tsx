@@ -1,5 +1,5 @@
 
-import React, { useRef, useEffect } from "react";
+import { useRef, useEffect } from "react";
 import gsap from "gsap";
 
 const BRAND_LOGOS: string[] = [
@@ -52,10 +52,10 @@ export const BrandsMarquee = () => {
         {/* Header */}
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-secondary-900 mb-4">
-            Trabajamos con las mejores marcas
+            Marcas aliadas
           </h2>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Marcas líderes en el mundo del básquet que confían en nuestros servicios 
+            Marcas líderes en el mundo del deporte que confían en nuestros servicios 
             y productos para brindar la mejor experiencia deportiva.
           </p>
         </div>

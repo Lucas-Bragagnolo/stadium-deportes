@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PROFESSIONAL_EQUIPMENT } from '../../data/professionalEquipment';
+import { EQUIPAMIENTO_PROFESIONAL } from '../../data/professionalEquipment';
 import { Button } from '../ui/Button';
 
 interface QuoteRequestModalProps {
@@ -8,7 +8,7 @@ interface QuoteRequestModalProps {
 }
 
 export const QuoteRequestModal = ({ productId, onClose }: QuoteRequestModalProps) => {
-  const product = PROFESSIONAL_EQUIPMENT.find(p => p.id === productId);
+  const product = EQUIPAMIENTO_PROFESIONAL.find(p => p.id === productId);
   
   const [formData, setFormData] = useState({
     name: '',
@@ -52,7 +52,7 @@ export const QuoteRequestModal = ({ productId, onClose }: QuoteRequestModalProps
           <div>
             <h2 className="text-2xl font-bold text-secondary-900">Solicitar Cotización</h2>
             {product && (
-              <p className="text-gray-600 mt-1">{product.name}</p>
+              <p className="text-gray-600 mt-1">{product.nombre}</p>
             )}
           </div>
           <button

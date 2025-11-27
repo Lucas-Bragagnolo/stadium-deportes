@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Header } from './Header';
 import { Footer } from './Footer';
+import { ToastContainer } from '../ui/Toast';
 
 interface LayoutProps {
   children: ReactNode;
@@ -17,6 +18,9 @@ export const Layout = ({ children, className = '' }: LayoutProps) => {
       </main>
       
       <Footer />
+      
+      {/* Sistema de notificaciones */}
+      <ToastContainer />
     </div>
   );
 };

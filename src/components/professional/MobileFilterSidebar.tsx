@@ -6,8 +6,6 @@ interface MobileFilterSidebarProps {
   onClose: () => void;
   selectedCategory: string;
   onCategoryChange: (category: string) => void;
-  priceRange: { min: number; max: number };
-  onPriceRangeChange: (range: { min: number; max: number }) => void;
 }
 
 export const MobileFilterSidebar = ({
@@ -15,8 +13,6 @@ export const MobileFilterSidebar = ({
   onClose,
   selectedCategory,
   onCategoryChange,
-  priceRange,
-  onPriceRangeChange,
 }: MobileFilterSidebarProps) => {
   return (
     <Fragment>
@@ -65,8 +61,6 @@ export const MobileFilterSidebar = ({
           <ProfessionalEquipmentFilters
             selectedCategory={selectedCategory}
             onCategoryChange={onCategoryChange}
-            priceRange={priceRange}
-            onPriceRangeChange={onPriceRangeChange}
           />
         </div>
 
@@ -76,7 +70,6 @@ export const MobileFilterSidebar = ({
             <button
               onClick={() => {
                 onCategoryChange('');
-                onPriceRangeChange({ min: 0, max: 5000000 });
               }}
               className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >

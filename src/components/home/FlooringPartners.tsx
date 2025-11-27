@@ -1,239 +1,167 @@
-import { useState, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, ArrowRight, CheckCircle, Play, Pause } from 'lucide-react';
-import { Button } from '../ui/Button';
+import Autoplay from 'embla-carousel-autoplay';
+import { Eye } from 'lucide-react';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  type CarouselApi,
+} from '../ui/carousel';
 
-interface FlooringProject {
+interface HeroProject {
   id: string;
   image: string;
+  badge: string;
   title: string;
-  description: string;
-  features: string[];
+  subtitle: string;
+  ctaText: string;
+  ctaLink: string;
 }
 
-const FLOORING_PROJECTS: FlooringProject[] = [
+const HERO_PROJECTS: HeroProject[] = [
   {
     id: '1',
-    title: 'Polideportivo Islas Malvinas',
-    description: 'Instalación completa de piso deportivo con certificación FIBA Level 1 para competencias profesionales.',
     image: '/stadium-deportes/assets/estadios/polideportivo-islas-malvinas.jpg',
-    features: [
-      'Certificado FIBA Level 1',
-      'Superficie antideslizante',
-      'Absorción de impactos optimizada',
-      'Garantía de 10 años'
-    ]
+    badge: 'Proyecto Destacado',
+    title: 'Polideportivo Islas Malvinas',
+    subtitle: 'Instalación completa de piso deportivo con certificación FIBA Level 1',
+    ctaText: 'Ver Proyecto',
+    ctaLink: '/proyecto/polideportivo-islas-malvinas',
   },
   {
     id: '2',
-    title: 'Club GEI',
-    description: 'Renovación integral del piso de la cancha principal con tecnología de punta y acabado profesional.',
     image: '/stadium-deportes/assets/estadios/club-gei.jpg',
-    features: [
-      'Tecnología de última generación',
-      'Resistencia al desgaste extremo',
-      'Fácil mantenimiento',
-      'Instalación en tiempo récord'
-    ]
+    badge: 'Innovación Deportiva',
+    title: 'Club GEI',
+    subtitle: 'Renovación integral con tecnología de punta',
+    ctaText: 'Ver Proyecto',
+    ctaLink: '/proyecto/club-gei',
   },
   {
     id: '3',
-    title: 'Gimnasia Ituzaingó',
-    description: 'Piso deportivo de alta performance diseñado para entrenamientos intensivos y competencias oficiales.',
     image: '/stadium-deportes/assets/estadios/estadio-gimnasia-ituzaingo.jpg',
-    features: [
-      'Alta performance deportiva',
-      'Reducción de lesiones',
-      'Superficie uniforme',
-      'Certificación internacional'
-    ]
+    badge: 'Alta Performance',
+    title: 'Gimnasia Ituzaingó',
+    subtitle: 'Piso deportivo de alta performance con certificación internacional',
+    ctaText: 'Ver Proyecto',
+    ctaLink: '/proyecto/gimnasia-ituzaingo',
   },
-  {
-    id: '4',
-    title: 'Termas Río Hondo',
-    description: 'Instalación de piso deportivo en complejo polideportivo con estándares internacionales de calidad.',
-    image: '/stadium-deportes/assets/estadios/estadio-polideportivo-termas-rio-hondo.jpg',
-    features: [
-      'Estándares internacionales',
-      'Resistencia climática',
-      'Versatilidad multi-deporte',
-      'Sostenibilidad ambiental'
-    ]
-  }
 ];
 
-export const FlooringPartners = () => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+export const ProjectHeroCarousel = () => {
+  const [api, setApi] = useState<CarouselApi>();
+  const [current, setCurrent] = useState(0);
+  const autoplayRef = useRef(
+    Autoplay({ delay: 5000, stopOnInteraction: false })
+  );
 
-  // Auto-play functionality
-  useEffect(() => {
-    if (!isAutoPlaying) return;
+  // Update current slide when carousel changes
+  useState(() => {
+    if (!api) return;
 
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % FLOORING_PROJECTS.length);
-    }, 5000); // Cambia cada 5 segundos
+    setCurrent(api.selectedScrollSnap());
 
-    return () => clearInterval(interval);
-  }, [isAutoPlaying]);
-
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % FLOORING_PROJECTS.length);
-    setIsAutoPlaying(false);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + FLOORING_PROJECTS.length) % FLOORING_PROJECTS.length);
-    setIsAutoPlaying(false);
-  };
-
-  const goToSlide = (index: number) => {
-    setCurrentSlide(index);
-    setIsAutoPlaying(false);
-  };
-
-  const toggleAutoPlay = () => {
-    setIsAutoPlaying(!isAutoPlaying);
-  };
+    api.on('select', () => {
+      setCurrent(api.selectedScrollSnap());
+    });
+  });
 
   return (
-    <section className="py-16 bg-secondary-900 text-white overflow-hidden">
-      <div className="container mx-auto px-4">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-bold font-display mb-4">
-            Pisos Deportivos Profesionales
+    <section className="w-full py-12 md:py-16 lg:py-20 bg-secondary-50 overflow-hidden">
+      {/* Header Section */}
+      <div className="container mx-auto px-4 md:px-6 lg:px-8 mb-8 md:mb-12">
+        <div className="text-center max-w-4xl mx-auto space-y-3 md:space-y-4">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold font-display text-secondary-900">
+            Proyectos Destacados
           </h2>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            Encuentra la solución ideal para tu cancha con nuestros proyectos de instalación 
-            de pisos deportivos certificados y de clase mundial.
+          <p className="text-base md:text-lg lg:text-xl text-secondary-700 leading-relaxed">
+            Descubre nuestros proyectos más emblemáticos de instalación de pisos deportivos en estadios y complejos de primer nivel
           </p>
         </div>
+      </div>
 
-        {/* Slider Container */}
-        <div className="relative">
-          {/* Navigation Buttons */}
-          <button
-            onClick={prevSlide}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-4 rounded-full shadow-lg transition-all duration-300 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white hover:scale-110"
-            aria-label="Proyecto anterior"
-          >
-            <ChevronLeft size={28} />
-          </button>
-
-          <button
-            onClick={nextSlide}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-4 rounded-full shadow-lg transition-all duration-300 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white hover:scale-110"
-            aria-label="Proyecto siguiente"
-          >
-            <ChevronRight size={28} />
-          </button>
-
-          {/* Slider Track */}
-          <div className="relative h-[500px] md:h-[600px] rounded-2xl overflow-hidden shadow-2xl">
-            {FLOORING_PROJECTS.map((project, index) => (
+      {/* Carousel Section */}
+      <div className="w-full h-[80vh]">
+        <Carousel
+          setApi={setApi}
+          opts={{
+            align: 'start',
+            loop: true,
+          }}
+          plugins={[autoplayRef.current]}
+          className="w-full h-full"
+        >
+        <CarouselContent className="h-[80vh] ml-0 gap-0">
+          {HERO_PROJECTS.map((project) => (
+            <CarouselItem
+              key={project.id}
+              className="pl-0 basis-full md:basis-1/2 lg:basis-1/3 relative h-[80vh]"
+            >
+              {/* Background Image - Full bleed */}
               <div
-                key={project.id}
-                className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                  index === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'
-                }`}
-              >
-                {/* Background Image */}
-                <div
-                  className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-                  style={{ backgroundImage: `url(${project.image})` }}
-                />
-                
-                {/* Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/40" />
-                
-                {/* Content */}
-                <div className="relative z-20 h-full flex items-center">
-                  <div className="container mx-auto px-8">
-                    <div className="max-w-2xl">
-                      {/* Title */}
-                      <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold font-display mb-4 leading-tight">
-                        {project.title}
-                      </h3>
-                      
-                      {/* Description */}
-                      <p className="text-lg md:text-xl text-gray-200 mb-8 leading-relaxed">
-                        {project.description}
-                      </p>
-                      
-                      {/* Features */}
-                      <div className="space-y-3 mb-8">
-                        {project.features.map((feature, featureIndex) => (
-                          <div key={featureIndex} className="flex items-center space-x-3">
-                            <CheckCircle className="text-primary-400 flex-shrink-0" size={20} />
-                            <span className="text-gray-200 font-medium">{feature}</span>
-                          </div>
-                        ))}
-                      </div>
-                      
-                      {/* CTA Button */}
-                      <Link to="/pisos-deportivos">
-                        <Button 
-                          size="lg" 
-                          className="bg-primary-500 hover:bg-primary-600 text-white px-8 py-4 text-lg font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
-                        >
-                          Ver Detalles del Proyecto
-                          <ArrowRight size={20} className="ml-2" />
-                        </Button>
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                style={{ backgroundImage: `url(${project.image})` }}
+              />
+              
+              {/* Subtle Gradient Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent" />
+              
+              {/* Content - Bottom aligned */}
+              <div className="relative z-10 h-full flex items-end pb-8 md:pb-12 lg:pb-16">
+                <div className="w-full px-6 md:px-8">
+                  <div className="text-white space-y-3 md:space-y-4">
+                    
+                    {/* Title - Responsive sizing */}
+                    <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold font-display leading-tight tracking-tight">
+                      {project.title}
+                    </h1>
+                    
+                    {/* Subtitle - Clean and readable */}
+                    <p className="text-sm md:text-base text-gray-200 leading-relaxed line-clamp-2">
+                      {project.subtitle}
+                    </p>
+                    
+                    {/* CTA Button - Minimal with icon */}
+                    <div className="pt-1">
+                      <Link to={project.ctaLink}>
+                        <button className="group inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white px-4 py-2 md:px-6 md:py-3 rounded-full border border-white/30 transition-all duration-300 hover:border-white/50">
+                          <Eye className="w-4 h-4 md:w-5 md:h-5" />
+                          <span className="text-xs md:text-sm font-semibold tracking-wide">
+                            {project.ctaText}
+                          </span>
+                        </button>
                       </Link>
                     </div>
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        
+        {/* Navigation Buttons - Subtle circles on edges */}
+        <CarouselPrevious className="left-4 md:left-8 opacity-70 hover:opacity-100" />
+        <CarouselNext className="right-4 md:right-8 opacity-70 hover:opacity-100" />
 
-          {/* Bottom Controls */}
-          <div className="flex justify-center mt-8 space-x-6">
-            {/* Auto-play toggle */}
+        {/* Dot Indicators - Bottom center */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+          {HERO_PROJECTS.map((_, index) => (
             <button
-              onClick={toggleAutoPlay}
-              className="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white p-3 rounded-full transition-all duration-300"
-              aria-label={isAutoPlaying ? "Pausar reproducción automática" : "Activar reproducción automática"}
-            >
-              {isAutoPlaying ? (
-                <Pause size={16} />
-              ) : (
-                <Play size={16} />
-              )}
-            </button>
-
-            {/* Slide Indicators */}
-            <div className="flex space-x-3">
-              {FLOORING_PROJECTS.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => goToSlide(index)}
-                  className={`transition-all duration-300 ${
-                    index === currentSlide
-                      ? 'w-8 h-3 bg-white rounded-full'
-                      : 'w-3 h-3 bg-white/50 rounded-full hover:bg-white/70'
-                  }`}
-                  aria-label={`Ir al proyecto ${index + 1}`}
-                />
-              ))}
-            </div>
-          </div>
+              key={index}
+              onClick={() => api?.scrollTo(index)}
+              className={`transition-all duration-300 rounded-full ${
+                index === current
+                  ? 'w-8 h-2 bg-white'
+                  : 'w-2 h-2 bg-white/50 hover:bg-white/70'
+              }`}
+              aria-label={`Ir al proyecto ${index + 1}`}
+            />
+          ))}
         </div>
-
-        {/* View More Projects Button */}
-        <div className="text-center mt-12">
-          <Link to="/pisos-deportivos">
-            <Button
-              variant="outline"
-              size="lg"
-              className="border-2 border-white text-white hover:bg-white hover:text-secondary-900 px-8 py-4 text-lg font-semibold transition-all duration-300"
-            >
-              Ver Más Proyectos
-              <ArrowRight size={20} className="ml-2" />
-            </Button>
-          </Link>
-        </div>
+      </Carousel>
       </div>
     </section>
   );

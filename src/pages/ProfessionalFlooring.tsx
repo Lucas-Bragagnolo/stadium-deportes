@@ -1,448 +1,400 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
-  Shield, 
-  Star, 
-  Settings, 
-  Award, 
-  CheckCircle, 
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
+  ArrowRight, 
+  CheckCircle2, 
+  X,
   Phone,
   Mail,
-  MessageSquare
+  MessageCircle
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
-
-// Datos de características técnicas
-const TECHNICAL_FEATURES = [
-  {
-    icon: <Shield className="w-8 h-8" />,
-    title: "Material Premium",
-    description: "Madera de alta calidad con propiedades de resistencia y absorción de impactos, seleccionada específicamente para uso deportivo profesional."
-  },
-  {
-    icon: <Star className="w-8 h-8" />,
-    title: "Acabado Profesional",
-    description: "Sellado profesional que evita rayones y reflejos, ideal para transmisiones televisivas y competencias oficiales."
-  },
-  {
-    icon: <Settings className="w-8 h-8" />,
-    title: "Instalación Especializada",
-    description: "Sistema de montaje flotante para una mejor absorción de impactos y máxima seguridad de los atletas durante el juego."
-  },
-  {
-    icon: <CheckCircle className="w-8 h-8" />,
-    title: "Mantenimiento Sencillo",
-    description: "Fácil de limpiar y mantener, con garantía de durabilidad extendida y resistencia al uso intensivo."
-  },
-  {
-    icon: <Award className="w-8 h-8" />,
-    title: "Certificaciones FIBA",
-    description: "Certificación FIBA Level 1 y 2, cumpliendo con los más altos estándares internacionales de calidad deportiva."
-  }
-];
-
-// Datos de casos de éxito
-const SUCCESS_CASES = [
-  {
-    id: 1,
-    title: "Estadio Olímpico de la Ciudad",
-    description: "Instalación completa de 2,400 m² de piso deportivo profesional para competencias internacionales.",
-    image: "/stadium-deportes/assets/estadios/san-vicente.jpg"
-  },
-  {
-    id: 2,
-    title: "Club Atlético River Plate",
-    description: "Renovación integral del piso de entrenamiento con tecnología anti-impacto de última generación.",
-    image: "/stadium-deportes/assets/estadios/club-gei.jpg"
-  },
-  {
-    id: 3,
-    title: "Centro de Alto Rendimiento",
-    description: "Múltiples canchas profesionales con sistema de amortiguación avanzado para entrenamientos de élite.",
-    image: "/stadium-deportes/assets/estadios/estadio-gimnasia-ituzaingo.jpg"
-  },
-  {
-    id: 4,
-    title: "Universidad Nacional del Deporte",
-    description: "Complejo deportivo universitario con 4 canchas profesionales certificadas FIBA Level 2.",
-    image: "/stadium-deportes/assets/estadios/polideportivo-islas-malvinas.jpg"
-  }
-];
+import { Badge } from '../components/ui/Badge';
+import { 
+  flooringTypes, 
+  installationProcess, 
+  flooringBenefits, 
+  flooringGallery 
+} from '../data/flooringMock';
 
 export const ProfessionalFlooring = () => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: ''
-  });
+  const [selectedImage, setSelectedImage] = useState<number | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>('Todos');
 
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % SUCCESS_CASES.length);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + SUCCESS_CASES.length) % SUCCESS_CASES.length);
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Aquí iría la lógica para enviar el formulario
-    console.log('Formulario enviado:', formData);
-    alert('¡Gracias por tu interés! Te contactaremos pronto.');
-    setFormData({ name: '', email: '', phone: '', message: '' });
-  };
+  const categories = ['Todos', ...Array.from(new Set(flooringGallery.map(item => item.category)))];
+  
+  const filteredGallery = selectedCategory === 'Todos' 
+    ? flooringGallery 
+    : flooringGallery.filter(item => item.category === selectedCategory);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
+      {/* Hero Section */}
+      <section className="relative h-screen flex items-center justify-center overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: `url(/stadium-deportes/assets/estadios/polideportivo-islas-malvinas.jpg)` }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-900/90 via-secondary-900/85 to-black/80" />
+        
+        <div className="relative z-10 container mx-auto px-4 md:px-6 lg:px-8 text-center text-white">
+          <Badge className="mb-6 text-base px-6 py-3">
+            Líderes en Pisos Deportivos Profesionales
+          </Badge>
+          
+          <h1 className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold font-display mb-6 leading-tight">
+            Pisos Deportivos de
+            <span className="block text-primary-400">Clase Mundial</span>
+          </h1>
+          
+          <p className="text-xl md:text-2xl text-gray-200 max-w-3xl mx-auto mb-12 leading-relaxed">
+            Transformamos espacios deportivos con soluciones de piso certificadas internacionalmente, 
+            diseñadas para máximo rendimiento, seguridad y durabilidad.
+          </p>
+          
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <a href="#tipos-pisos">
+              <Button size="lg" className="px-8 py-4 text-lg">
+                Explorar Soluciones
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
+            </a>
+            <a href="#contacto">
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="px-8 py-4 text-lg border-2 border-white text-white hover:bg-white hover:text-secondary-900"
+              >
+                Solicitar Cotización
+              </Button>
+            </a>
+          </div>
+        </div>
 
+        {/* Scroll Indicator */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+          <div className="w-6 h-10 border-2 border-white rounded-full flex justify-center">
+            <div className="w-1 h-3 bg-white rounded-full mt-2" />
+          </div>
+        </div>
+      </section>
 
-      {/* Sección de Introducción */}
-      <section className="bg-gradient-to-r from-primary-600 to-primary-800 text-white py-20">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-4xl md:text-6xl font-bold font-display mb-6 animate-fade-in">
-              Pisos Deportivos de Alto Rendimiento
-            </h1>
-            <p className="text-xl md:text-2xl mb-8 text-primary-100 animate-slide-up">
-              Máxima calidad, durabilidad excepcional y cumplimiento total con las normativas FIBA. 
-              La superficie perfecta para el básquet profesional.
+      {/* Benefits Section */}
+      <section className="py-20 md:py-28 bg-gray-50">
+        <div className="container mx-auto px-4 md:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold font-display text-secondary-900 mb-6">
+              ¿Por Qué Elegirnos?
+            </h2>
+            <p className="text-lg md:text-xl text-gray-700">
+              Más de 20 años de experiencia instalando pisos deportivos de primer nivel en todo el país
             </p>
-            <div className="flex flex-wrap justify-center gap-4 animate-slide-up">
-              <div className="bg-white/10 backdrop-blur-sm rounded-lg px-6 py-3">
-                <span className="font-semibold">✓ Certificación FIBA Level 1 & 2</span>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {flooringBenefits.map((benefit, index) => (
+              <div 
+                key={index}
+                className="bg-white p-8 rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-primary-500 group"
+              >
+                <div className="w-16 h-16 bg-primary-100 rounded-xl flex items-center justify-center mb-6 group-hover:bg-primary-500 transition-colors duration-300">
+                  <CheckCircle2 className="w-8 h-8 text-primary-500 group-hover:text-white transition-colors duration-300" />
+                </div>
+                <h3 className="text-2xl font-bold text-secondary-900 mb-4">
+                  {benefit.title}
+                </h3>
+                <p className="text-gray-600 leading-relaxed">
+                  {benefit.description}
+                </p>
               </div>
-              <div className="bg-white/10 backdrop-blur-sm rounded-lg px-6 py-3">
-                <span className="font-semibold">✓ Garantía Extendida</span>
-              </div>
-              <div className="bg-white/10 backdrop-blur-sm rounded-lg px-6 py-3">
-                <span className="font-semibold">✓ Instalación Profesional</span>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Imagen Principal */}
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="max-w-6xl mx-auto">
-            <div className="relative h-96 md:h-[500px] rounded-2xl overflow-hidden shadow-2xl">
-              <img
-                src="/assets/pisos/piso-profesional-main.jpg"
-                alt="Piso deportivo profesional en acción"
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.src = "/stadium-deportes/assets/estadios/club-gei.jpg";
-                }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
-              <div className="absolute bottom-6 left-6 text-white">
-                <p className="text-lg font-semibold">Cancha Profesional Certificada FIBA</p>
-                <p className="text-primary-200">Máximo rendimiento y seguridad para atletas</p>
-              </div>
-            </div>
+      {/* Flooring Types Section */}
+      <section id="tipos-pisos" className="py-20 md:py-28 bg-white">
+        <div className="container mx-auto px-4 md:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold font-display text-secondary-900 mb-6">
+              Nuestras Soluciones
+            </h2>
+            <p className="text-lg md:text-xl text-gray-700">
+              Una amplia gama de opciones para cada necesidad deportiva, presupuesto y aplicación
+            </p>
           </div>
-        </div>
-      </section>
 
-      {/* Sección de Características Técnicas */}
-      <section className="py-20 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold text-secondary-900 mb-4">
-                Características Técnicas
-              </h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                Nuestros pisos deportivos combinan tecnología de vanguardia con materiales premium 
-                para ofrecer la mejor experiencia deportiva.
-              </p>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {TECHNICAL_FEATURES.map((feature, index) => (
-                <div 
-                  key={index}
-                  className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 animate-fade-in-up"
-                  style={{ animationDelay: `${index * 100}ms` }}
-                >
-                  <div className="flex items-start space-x-4">
-                    <div className="flex-shrink-0 w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center text-primary-600">
-                      {feature.icon}
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-xl font-semibold text-secondary-900 mb-2">
-                        {feature.title}
-                      </h3>
-                      <p className="text-gray-600 leading-relaxed">
-                        {feature.description}
-                      </p>
-                    </div>
+          <div className="space-y-16">
+            {flooringTypes.map((type, index) => (
+              <div 
+                key={type.id}
+                className={`grid lg:grid-cols-2 gap-8 lg:gap-12 items-center ${
+                  index % 2 === 1 ? 'lg:flex-row-reverse' : ''
+                }`}
+              >
+                {/* Image */}
+                <div className={`${index % 2 === 1 ? 'lg:order-2' : ''}`}>
+                  <div className="relative aspect-[4/3] rounded-2xl overflow-hidden shadow-xl group">
+                    <img
+                      src={type.image}
+                      alt={type.name}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   </div>
                 </div>
+
+                {/* Content */}
+                <div className={`${index % 2 === 1 ? 'lg:order-1' : ''}`}>
+                  <Badge className="mb-4">{type.tagline}</Badge>
+                  <h3 className="text-3xl md:text-4xl font-bold font-display text-secondary-900 mb-4">
+                    {type.name}
+                  </h3>
+                  <p className="text-lg text-gray-700 mb-6 leading-relaxed">
+                    {type.description}
+                  </p>
+
+                  {/* Features */}
+                  <div className="mb-6">
+                    <h4 className="font-bold text-secondary-900 mb-3 text-lg">
+                      Características Principales:
+                    </h4>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {type.features.slice(0, 4).map((feature, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-gray-600">
+                          <CheckCircle2 className="w-5 h-5 text-primary-500 flex-shrink-0 mt-0.5" />
+                          <span className="text-sm">{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Certifications */}
+                  <div className="mb-6">
+                    <h4 className="font-bold text-secondary-900 mb-3 text-lg">
+                      Certificaciones:
+                    </h4>
+                    <div className="flex flex-wrap gap-2">
+                      {type.certifications.map((cert, idx) => (
+                        <span 
+                          key={idx}
+                          className="px-3 py-1 bg-primary-50 text-primary-700 text-sm font-medium rounded-full"
+                        >
+                          {cert}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Button className="group">
+                    Más Información
+                    <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Installation Process Section */}
+      <section className="py-20 md:py-28 bg-secondary-900 text-white relative overflow-hidden">
+        {/* Background Pattern */}
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute inset-0" style={{
+            backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(255,255,255,.1) 35px, rgba(255,255,255,.1) 70px)',
+          }} />
+        </div>
+
+        <div className="container mx-auto px-4 md:px-6 lg:px-8 relative z-10">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold font-display mb-6">
+              Nuestro Proceso de Instalación
+            </h2>
+            <p className="text-lg md:text-xl text-gray-300">
+              Un proceso probado y perfeccionado que garantiza resultados excepcionales
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {installationProcess.map((step) => (
+              <div 
+                key={step.number}
+                className="relative bg-white/5 backdrop-blur-sm p-8 rounded-2xl border border-white/10 hover:bg-white/10 hover:border-primary-500 transition-all duration-300 group"
+              >
+                {/* Step Number */}
+                <div className="absolute -top-4 -left-4 w-12 h-12 bg-primary-500 rounded-xl flex items-center justify-center text-2xl font-bold shadow-lg group-hover:scale-110 transition-transform duration-300">
+                  {step.number}
+                </div>
+
+                <h3 className="text-2xl font-bold mb-3 mt-4">
+                  {step.title}
+                </h3>
+                
+                <p className="text-gray-300 mb-4 leading-relaxed">
+                  {step.description}
+                </p>
+
+                <div className="inline-flex items-center gap-2 text-primary-400 text-sm font-semibold">
+                  <span>Duración: {step.duration}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Gallery Section */}
+      <section className="py-20 md:py-28 bg-gray-50">
+        <div className="container mx-auto px-4 md:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <h2 className="text-4xl md:text-5xl font-bold font-display text-secondary-900 mb-6">
+              Galería de Proyectos
+            </h2>
+            <p className="text-lg md:text-xl text-gray-700 mb-8">
+              Explora algunos de nuestros trabajos más destacados
+            </p>
+
+            {/* Category Filter */}
+            <div className="flex flex-wrap justify-center gap-3">
+              {categories.map((category) => (
+                <button
+                  key={category}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`px-6 py-2 rounded-full font-medium transition-all duration-300 ${
+                    selectedCategory === category
+                      ? 'bg-primary-500 text-white shadow-lg'
+                      : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
+                  }`}
+                >
+                  {category}
+                </button>
               ))}
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Sección de Casos de Éxito */}
-      <section className="py-20 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold text-secondary-900 mb-4">
-                Casos de Éxito
-              </h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                Estadios y complejos deportivos que confían en nuestros pisos profesionales 
-                para sus competencias más importantes.
-              </p>
-            </div>
-
-            {/* Carrusel */}
-            <div className="relative">
-              <div className="overflow-hidden rounded-2xl shadow-2xl">
-                <div 
-                  className="flex transition-transform duration-500 ease-in-out"
-                  style={{ transform: `translateX(-${currentSlide * 100}%)` }}
-                >
-                  {SUCCESS_CASES.map((caseItem) => (
-                    <div key={caseItem.id} className="w-full flex-shrink-0">
-                      <div className="relative h-96 md:h-[500px]">
-                        <img
-                          src={caseItem.image}
-                          alt={caseItem.title}
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            const fallbacks = [
-                              "https://images.unsplash.com/photo-1546519638-68e109498ffc?ixlib=rb-4.0.3&auto=format&fit=crop&w=2340&q=80",
-                              "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=2340&q=80",
-                              "https://images.unsplash.com/photo-1594736797933-d0b2c2da808a?ixlib=rb-4.0.3&auto=format&fit=crop&w=2340&q=80"
-                            ];
-                            e.currentTarget.src = fallbacks[caseItem.id % fallbacks.length];
-                          }}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-                        <div className="absolute bottom-8 left-8 right-8 text-white">
-                          <h3 className="text-2xl md:text-3xl font-bold mb-3">
-                            {caseItem.title}
-                          </h3>
-                          <p className="text-lg text-gray-200">
-                            {caseItem.description}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+          {/* Gallery Grid */}
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {filteredGallery.map((item, index) => (
+              <div
+                key={item.id}
+                className="group relative aspect-square rounded-xl overflow-hidden cursor-pointer bg-gray-200 hover:shadow-2xl transition-all duration-300"
+                onClick={() => setSelectedImage(index)}
+              >
+                <img
+                  src={item.url}
+                  alt={item.alt}
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                  <span className="text-primary-400 text-sm font-bold mb-1">{item.category}</span>
+                  <h3 className="text-white font-bold text-lg">{item.title}</h3>
                 </div>
               </div>
-
-              {/* Controles del carrusel */}
-              <button
-                onClick={prevSlide}
-                className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white p-3 rounded-full transition-all"
-                aria-label="Anterior"
-              >
-                <ChevronLeft size={24} />
-              </button>
-              <button
-                onClick={nextSlide}
-                className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white p-3 rounded-full transition-all"
-                aria-label="Siguiente"
-              >
-                <ChevronRight size={24} />
-              </button>
-
-              {/* Indicadores */}
-              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
-                {SUCCESS_CASES.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setCurrentSlide(index)}
-                    className={`w-3 h-3 rounded-full transition-all ${
-                      index === currentSlide ? 'bg-white' : 'bg-white/50'
-                    }`}
-                    aria-label={`Ir a la diapositiva ${index + 1}`}
-                  />
-                ))}
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Formulario de Contacto */}
-      <section className="py-20 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-secondary-900 mb-4">
-                Solicita tu Cotización
-              </h2>
-              <p className="text-xl text-gray-600">
-                Cuéntanos sobre tu proyecto y te ayudaremos a encontrar la solución perfecta
-              </p>
+      {/* CTA Section */}
+      <section id="contacto" className="py-20 md:py-28 bg-gradient-to-br from-primary-600 via-primary-700 to-secondary-800 text-white relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0" style={{
+            backgroundImage: 'radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 80%, white 1px, transparent 1px)',
+            backgroundSize: '50px 50px'
+          }} />
+        </div>
+
+        <div className="container mx-auto px-4 md:px-6 lg:px-8 relative z-10">
+          <div className="max-w-4xl mx-auto text-center">
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold font-display mb-6">
+              ¿Listo para Transformar tu Espacio Deportivo?
+            </h2>
+            <p className="text-xl md:text-2xl text-gray-100 mb-12 leading-relaxed">
+              Contáctanos hoy y recibe una consulta gratuita con nuestro equipo de expertos
+            </p>
+
+            <div className="grid md:grid-cols-3 gap-6 mb-12">
+              <a 
+                href="tel:+54123456789"
+                className="bg-white/10 backdrop-blur-sm hover:bg-white/20 p-6 rounded-xl border border-white/20 hover:border-white/40 transition-all duration-300 group"
+              >
+                <Phone className="w-8 h-8 mx-auto mb-3 group-hover:scale-110 transition-transform" />
+                <h3 className="font-bold mb-1">Teléfono</h3>
+                <p className="text-sm text-gray-200">+54 123 456 789</p>
+              </a>
+
+              <a 
+                href="mailto:info@stadium.com"
+                className="bg-white/10 backdrop-blur-sm hover:bg-white/20 p-6 rounded-xl border border-white/20 hover:border-white/40 transition-all duration-300 group"
+              >
+                <Mail className="w-8 h-8 mx-auto mb-3 group-hover:scale-110 transition-transform" />
+                <h3 className="font-bold mb-1">Email</h3>
+                <p className="text-sm text-gray-200">info@stadium.com</p>
+              </a>
+
+              <a 
+                href="https://wa.me/54123456789"
+                className="bg-white/10 backdrop-blur-sm hover:bg-white/20 p-6 rounded-xl border border-white/20 hover:border-white/40 transition-all duration-300 group"
+              >
+                <MessageCircle className="w-8 h-8 mx-auto mb-3 group-hover:scale-110 transition-transform" />
+                <h3 className="font-bold mb-1">WhatsApp</h3>
+                <p className="text-sm text-gray-200">Chatear ahora</p>
+              </a>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-              {/* Formulario */}
-              <div className="bg-white rounded-2xl shadow-lg p-8">
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                      Nombre Completo *
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
-                      placeholder="Tu nombre completo"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                      Correo Electrónico *
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
-                      placeholder="tu@email.com"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
-                      Teléfono
-                    </label>
-                    <input
-                      type="tel"
-                      id="phone"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
-                      placeholder="+54 11 1234-5678"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
-                      Descripción del Proyecto *
-                    </label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleInputChange}
-                      required
-                      rows={4}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors resize-none"
-                      placeholder="Cuéntanos sobre tu proyecto: dimensiones, uso previsto, ubicación, etc."
-                    />
-                  </div>
-
-                  <Button
-                    type="submit"
-                    className="w-full bg-primary-600 hover:bg-primary-700 text-white py-4 text-lg font-semibold"
-                  >
-                    Enviar Solicitud
-                    <ArrowRight className="ml-2 w-5 h-5" />
-                  </Button>
-                </form>
-              </div>
-
-              {/* Información de contacto */}
-              <div className="space-y-8">
-                <div className="bg-white rounded-2xl shadow-lg p-8">
-                  <h3 className="text-2xl font-bold text-secondary-900 mb-6">
-                    Información de Contacto
-                  </h3>
-                  
-                  <div className="space-y-4">
-                    <div className="flex items-center space-x-4">
-                      <div className="flex-shrink-0 w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center">
-                        <Phone className="w-6 h-6 text-primary-600" />
-                      </div>
-                      <div>
-                        <p className="font-semibold text-secondary-900">Teléfono</p>
-                        <p className="text-gray-600">+54 11 1234-5678</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center space-x-4">
-                      <div className="flex-shrink-0 w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center">
-                        <Mail className="w-6 h-6 text-primary-600" />
-                      </div>
-                      <div>
-                        <p className="font-semibold text-secondary-900">Email</p>
-                        <p className="text-gray-600">pisos@stadiumdeportes.com</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center space-x-4">
-                      <div className="flex-shrink-0 w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center">
-                        <MessageSquare className="w-6 h-6 text-primary-600" />
-                      </div>
-                      <div>
-                        <p className="font-semibold text-secondary-900">WhatsApp</p>
-                        <p className="text-gray-600">+54 9 11 1234-5678</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-gradient-to-r from-primary-600 to-primary-800 rounded-2xl p-8 text-white">
-                  <h3 className="text-2xl font-bold mb-4">
-                    ¿Por qué elegir nuestros pisos?
-                  </h3>
-                  <ul className="space-y-3">
-                    <li className="flex items-center space-x-3">
-                      <CheckCircle className="w-5 h-5 text-primary-200" />
-                      <span>Certificación FIBA internacional</span>
-                    </li>
-                    <li className="flex items-center space-x-3">
-                      <CheckCircle className="w-5 h-5 text-primary-200" />
-                      <span>Garantía extendida de 10 años</span>
-                    </li>
-                    <li className="flex items-center space-x-3">
-                      <CheckCircle className="w-5 h-5 text-primary-200" />
-                      <span>Instalación por técnicos certificados</span>
-                    </li>
-                    <li className="flex items-center space-x-3">
-                      <CheckCircle className="w-5 h-5 text-primary-200" />
-                      <span>Mantenimiento y soporte técnico</span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
+            <Link to="/contacto">
+              <Button size="lg" className="bg-white text-primary-700 hover:bg-gray-100 px-12 py-4 text-lg shadow-xl">
+                Solicitar Cotización Gratuita
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
+
+      {/* Lightbox */}
+      {selectedImage !== null && (
+        <div 
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4"
+          onClick={() => setSelectedImage(null)}
+        >
+          <button
+            onClick={() => setSelectedImage(null)}
+            className="absolute top-4 right-4 text-white hover:text-primary-400 transition-colors z-50"
+          >
+            <X className="w-8 h-8" />
+          </button>
+          
+          <div className="max-w-6xl w-full" onClick={(e) => e.stopPropagation()}>
+            <img
+              src={filteredGallery[selectedImage].url}
+              alt={filteredGallery[selectedImage].alt}
+              className="w-full h-auto rounded-lg"
+            />
+            <div className="text-white text-center mt-6">
+              <span className="text-primary-400 font-bold">{filteredGallery[selectedImage].category}</span>
+              <h3 className="text-2xl font-bold mt-2">{filteredGallery[selectedImage].title}</h3>
+            </div>
+          </div>
+
+          {/* Navigation */}
+          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2">
+            {filteredGallery.map((_, index) => (
+              <button
+                key={index}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedImage(index);
+                }}
+                className={`w-2 h-2 rounded-full transition-all ${
+                  index === selectedImage ? 'w-8 bg-white' : 'bg-white/50'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

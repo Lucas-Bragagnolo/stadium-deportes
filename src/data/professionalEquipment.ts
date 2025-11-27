@@ -1,48 +1,38 @@
 // Datos del equipamiento profesional
-export interface ProfessionalEquipment {
+export interface EquipamientoProfesional {
   id: string;
-  name: string;
-  category: 'jirafas' | 'tableros-marcadores';
-  price: {
-    min: number;
-    max?: number;
-    currency: string;
-  };
-  description: string;
-  specifications: {
-    label: string;
-    value: string;
+  nombre: string;
+  categoria: 'jirafas' | 'tableros-marcadores';
+  descripcion: string;
+  especificaciones: {
+    etiqueta: string;
+    valor: string;
   }[];
-  features: string[];
-  images: string[];
-  isAvailable: boolean;
-  leadTime: string; // Tiempo de entrega
-  warranty: string;
-  installation: boolean; // Si incluye instalación
-  financing: boolean; // Si acepta financiación
+  caracteristicas: string[];
+  imagenes: string[];
+  disponible: boolean;
+  tiempoEntrega: string; // Tiempo de entrega
+  garantia: string;
+  instalacion: boolean; // Si incluye instalación
+  financiacion: boolean; // Si acepta financiación
 }
 
-export const PROFESSIONAL_EQUIPMENT: ProfessionalEquipment[] = [
+export const EQUIPAMIENTO_PROFESIONAL: EquipamientoProfesional[] = [
   // JIRAFAS PROFESIONALES
   {
     id: 'jirafa-spalding-pro',
-    name: 'Jirafa Spalding Professional',
-    category: 'jirafas',
-    price: {
-      min: 850000,
-      max: 1200000,
-      currency: 'ARS'
-    },
-    description: 'Jirafa profesional Spalding con sistema de ajuste hidráulico, ideal para canchas oficiales y entrenamientos de alto nivel.',
-    specifications: [
-      { label: 'Altura regulable', value: '2.60m - 3.05m' },
-      { label: 'Material', value: 'Acero galvanizado' },
-      { label: 'Tablero', value: 'Vidrio templado 12mm' },
-      { label: 'Aro', value: 'Acero macizo con resortes' },
-      { label: 'Base', value: 'Contrapeso 200kg' },
-      { label: 'Certificación', value: 'FIBA Approved' }
+    nombre: 'Jirafa Spalding Professional',
+    categoria: 'jirafas',
+    descripcion: 'Jirafa profesional Spalding con sistema de ajuste hidráulico, ideal para canchas oficiales y entrenamientos de alto nivel.',
+    especificaciones: [
+      { etiqueta: 'Altura regulable', valor: '2.60m - 3.05m' },
+      { etiqueta: 'Material', valor: 'Acero galvanizado' },
+      { etiqueta: 'Tablero', valor: 'Vidrio templado 12mm' },
+      { etiqueta: 'Aro', valor: 'Acero macizo con resortes' },
+      { etiqueta: 'Base', valor: 'Contrapeso 200kg' },
+      { etiqueta: 'Certificación', valor: 'FIBA Approved' }
     ],
-    features: [
+    caracteristicas: [
       'Sistema hidráulico de ajuste',
       'Tablero de vidrio templado profesional',
       'Aro con sistema de absorción',
@@ -50,35 +40,30 @@ export const PROFESSIONAL_EQUIPMENT: ProfessionalEquipment[] = [
       'Certificación internacional FIBA',
       'Garantía extendida'
     ],
-    images: [
+    imagenes: [
       '/assets/jugador_cuadrada.jpg',
       '/assets/equipamiento/jirafa-spalding-2.jpg'
     ],
-    isAvailable: true,
-    leadTime: '15-30 días',
-    warranty: '5 años',
-    installation: true,
-    financing: true
+    disponible: true,
+    tiempoEntrega: '15-30 días',
+    garantia: '5 años',
+    instalacion: true,
+    financiacion: true
   },
   {
     id: 'jirafa-wilson-elite',
-    name: 'Jirafa Wilson Elite Series',
-    category: 'jirafas',
-    price: {
-      min: 650000,
-      max: 900000,
-      currency: 'ARS'
-    },
-    description: 'Jirafa Wilson para entrenamientos intensivos, con sistema de ajuste manual y construcción robusta.',
-    specifications: [
-      { label: 'Altura regulable', value: '2.30m - 3.05m' },
-      { label: 'Material', value: 'Acero pintado' },
-      { label: 'Tablero', value: 'Acrílico 10mm' },
-      { label: 'Aro', value: 'Acero con resortes' },
-      { label: 'Base', value: 'Portátil 150kg' },
-      { label: 'Uso', value: 'Semi-profesional' }
+    nombre: 'Jirafa Wilson Elite Series',
+    categoria: 'jirafas',
+    descripcion: 'Jirafa Wilson para entrenamientos intensivos, con sistema de ajuste manual y construcción robusta.',
+    especificaciones: [
+      { etiqueta: 'Altura regulable', valor: '2.30m - 3.05m' },
+      { etiqueta: 'Material', valor: 'Acero pintado' },
+      { etiqueta: 'Tablero', valor: 'Acrílico 10mm' },
+      { etiqueta: 'Aro', valor: 'Acero con resortes' },
+      { etiqueta: 'Base', valor: 'Portátil 150kg' },
+      { etiqueta: 'Uso', valor: 'Semi-profesional' }
     ],
-    features: [
+    caracteristicas: [
       'Ajuste manual de altura',
       'Tablero acrílico resistente',
       'Base portátil con ruedas',
@@ -86,37 +71,32 @@ export const PROFESSIONAL_EQUIPMENT: ProfessionalEquipment[] = [
       'Ideal para clubes y escuelas',
       'Excelente relación calidad-precio'
     ],
-    images: [
+    imagenes: [
       '/assets/jugador_cuadrada.jpg',
       '/assets/equipamiento/jirafa-wilson-2.jpg'
     ],
-    isAvailable: true,
-    leadTime: '10-20 días',
-    warranty: '3 años',
-    installation: true,
-    financing: true
+    disponible: true,
+    tiempoEntrega: '10-20 días',
+    garantia: '3 años',
+    instalacion: true,
+    financiacion: true
   },
 
   // TABLEROS MARCADORES
   {
     id: 'marcador-led-profesional',
-    name: 'Tablero Marcador LED Profesional',
-    category: 'tableros-marcadores',
-    price: {
-      min: 2500000,
-      max: 4000000,
-      currency: 'ARS'
-    },
-    description: 'Tablero marcador LED de última generación para torneos oficiales, con control remoto y múltiples funciones.',
-    specifications: [
-      { label: 'Pantalla', value: 'LED Full Color' },
-      { label: 'Tamaño', value: '2.4m x 1.2m' },
-      { label: 'Resolución', value: 'HD 1920x1080' },
-      { label: 'Control', value: 'Inalámbrico + Software' },
-      { label: 'Funciones', value: 'Tiempo, score, faltas, período' },
-      { label: 'Alimentación', value: '220V / 50Hz' }
+    nombre: 'Tablero Marcador LED Profesional',
+    categoria: 'tableros-marcadores',
+    descripcion: 'Tablero marcador LED de última generación para torneos oficiales, con control remoto y múltiples funciones.',
+    especificaciones: [
+      { etiqueta: 'Pantalla', valor: 'LED Full Color' },
+      { etiqueta: 'Tamaño', valor: '2.4m x 1.2m' },
+      { etiqueta: 'Resolución', valor: 'HD 1920x1080' },
+      { etiqueta: 'Control', valor: 'Inalámbrico + Software' },
+      { etiqueta: 'Funciones', valor: 'Tiempo, score, faltas, período' },
+      { etiqueta: 'Alimentación', valor: '220V / 50Hz' }
     ],
-    features: [
+    caracteristicas: [
       'Pantalla LED de alta definición',
       'Control inalámbrico avanzado',
       'Múltiples deportes programados',
@@ -124,35 +104,30 @@ export const PROFESSIONAL_EQUIPMENT: ProfessionalEquipment[] = [
       'Cronómetro de precisión',
       'Software de gestión incluido'
     ],
-    images: [
+    imagenes: [
       '/assets/jugador_cuadrada.jpg',
       '/assets/equipamiento/marcador-led-2.jpg'
     ],
-    isAvailable: true,
-    leadTime: '30-45 días',
-    warranty: '2 años',
-    installation: true,
-    financing: true
+    disponible: true,
+    tiempoEntrega: '30-45 días',
+    garantia: '2 años',
+    instalacion: true,
+    financiacion: true
   },
   {
     id: 'marcador-digital-basico',
-    name: 'Marcador Digital Básico',
-    category: 'tableros-marcadores',
-    price: {
-      min: 450000,
-      max: 750000,
-      currency: 'ARS'
-    },
-    description: 'Marcador digital económico para clubes y escuelas, con funciones esenciales y fácil operación.',
-    specifications: [
-      { label: 'Pantalla', value: 'LCD 7 segmentos' },
-      { label: 'Tamaño', value: '1.2m x 0.8m' },
-      { label: 'Dígitos', value: '10cm altura' },
-      { label: 'Control', value: 'Mesa de control' },
-      { label: 'Funciones', value: 'Tiempo y marcador' },
-      { label: 'Alimentación', value: '220V' }
+    nombre: 'Marcador Digital Básico',
+    categoria: 'tableros-marcadores',
+    descripcion: 'Marcador digital económico para clubes y escuelas, con funciones esenciales y fácil operación.',
+    especificaciones: [
+      { etiqueta: 'Pantalla', valor: 'LCD 7 segmentos' },
+      { etiqueta: 'Tamaño', valor: '1.2m x 0.8m' },
+      { etiqueta: 'Dígitos', valor: '10cm altura' },
+      { etiqueta: 'Control', valor: 'Mesa de control' },
+      { etiqueta: 'Funciones', valor: 'Tiempo y marcador' },
+      { etiqueta: 'Alimentación', valor: '220V' }
     ],
-    features: [
+    caracteristicas: [
       'Fácil instalación y uso',
       'Dígitos de gran visibilidad',
       'Mesa de control ergonómica',
@@ -160,15 +135,15 @@ export const PROFESSIONAL_EQUIPMENT: ProfessionalEquipment[] = [
       'Ideal para entrenamientos',
       'Precio accesible'
     ],
-    images: [
+    imagenes: [
       '/assets/jugador_cuadrada.jpg',
       '/assets/equipamiento/marcador-digital-2.jpg'
     ],
-    isAvailable: true,
-    leadTime: '7-15 días',
-    warranty: '1 año',
-    installation: true,
-    financing: false
+    disponible: true,
+    tiempoEntrega: '7-15 días',
+    garantia: '1 año',
+    instalacion: true,
+    financiacion: false
   },
 
 /*   // PISOS DEPORTIVOS
@@ -246,19 +221,19 @@ export const PROFESSIONAL_EQUIPMENT: ProfessionalEquipment[] = [
   } */
 ];
 
-export const EQUIPMENT_CATEGORIES = [
+export const CATEGORIAS_EQUIPAMIENTO = [
   {
     id: 'jirafas',
-    name: 'Jirafas Profesionales',
-    description: 'Sistemas de básquet móviles para entrenamientos y competencias',
-    icon: '🏀',
+    nombre: 'Jirafas Profesionales',
+    descripcion: 'Sistemas de básquet móviles para entrenamientos y competencias',
+    icono: '🏀',
     color: 'bg-blue-500'
   },
   {
     id: 'tableros-marcadores',
-    name: 'Tableros Marcadores',
-    description: 'Sistemas de marcación digital y LED para torneos',
-    icon: '📊',
+    nombre: 'Tableros Marcadores',
+    descripcion: 'Sistemas de marcación digital y LED para torneos',
+    icono: '📊',
     color: 'bg-green-500'
   }
 ];

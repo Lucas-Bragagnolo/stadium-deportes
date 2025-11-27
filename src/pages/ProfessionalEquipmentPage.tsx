@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PROFESSIONAL_EQUIPMENT, EQUIPMENT_CATEGORIES } from '../data/professionalEquipment';
+import { EQUIPAMIENTO_PROFESIONAL, CATEGORIAS_EQUIPAMIENTO } from '../data/professionalEquipment';
 import { ProfessionalEquipmentCard } from '../components/professional/ProfessionalEquipmentCard';
 import { ProfessionalEquipmentFilters } from '../components/professional/ProfessionalEquipmentFilters';
 import { MobileFilterSidebar } from '../components/professional/MobileFilterSidebar';
@@ -10,16 +10,14 @@ import { Button } from '../components/ui/Button';
 export const ProfessionalEquipmentPage = () => {
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState<string>('');
-  const [priceRange, setPriceRange] = useState<{ min: number; max: number }>({ min: 0, max: 5000000 });
   const [showQuoteModal, setShowQuoteModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<string>('');
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   // Filtrar equipamiento
-  const filteredEquipment = PROFESSIONAL_EQUIPMENT.filter(item => {
-    const categoryMatch = !selectedCategory || item.category === selectedCategory;
-    const priceMatch = item.price.min >= priceRange.min && item.price.min <= priceRange.max;
-    return categoryMatch && priceMatch && item.isAvailable;
+  const filteredEquipment = EQUIPAMIENTO_PROFESIONAL.filter(item => {
+    const categoryMatch = !selectedCategory || item.categoria === selectedCategory;
+    return categoryMatch && item.disponible;
   });
 
   const handleQuoteRequest = (productId: string) => {
@@ -67,7 +65,7 @@ export const ProfessionalEquipmentPage = () => {
           
           {/* Desktop: Grid layout */}
           <div className="hidden md:grid md:grid-cols-3 gap-6">
-            {EQUIPMENT_CATEGORIES.map((category) => (
+            {CATEGORIAS_EQUIPAMIENTO.map((category) => (
               <div
                 key={category.id}
                 onClick={() => setSelectedCategory(selectedCategory === category.id ? '' : category.id)}
@@ -78,12 +76,12 @@ export const ProfessionalEquipmentPage = () => {
                 }`}
               >
                 <div className="text-center">
-                  <div className="text-4xl mb-4">{category.icon}</div>
-                  <h3 className="text-xl font-semibold text-secondary-900 mb-2">
-                    {category.name}
+                  <div className="text-3xl mb-3">{category.icono}</div>
+                  <h3 className="text-lg font-semibold text-secondary-900 mb-2">
+                    {category.nombre}
                   </h3>
-                  <p className="text-gray-600">
-                    {category.description}
+                  <p className="text-sm text-gray-600">
+                    {category.descripcion}
                   </p>
                 </div>
               </div>
@@ -93,7 +91,7 @@ export const ProfessionalEquipmentPage = () => {
           {/* Mobile: Horizontal scroll */}
           <div className="md:hidden">
             <div className="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-              {EQUIPMENT_CATEGORIES.map((category) => (
+              {CATEGORIAS_EQUIPAMIENTO.map((category) => (
                 <div
                   key={category.id}
                   onClick={() => setSelectedCategory(selectedCategory === category.id ? '' : category.id)}
@@ -104,12 +102,12 @@ export const ProfessionalEquipmentPage = () => {
                   }`}
                 >
                   <div className="text-center">
-                    <div className="text-3xl mb-3">{category.icon}</div>
+                    <div className="text-3xl mb-3">{category.icono}</div>
                     <h3 className="text-lg font-semibold text-secondary-900 mb-2">
-                      {category.name}
+                      {category.nombre}
                     </h3>
                     <p className="text-sm text-gray-600">
-                      {category.description}
+                      {category.descripcion}
                     </p>
                   </div>
                 </div>
@@ -125,8 +123,6 @@ export const ProfessionalEquipmentPage = () => {
               <ProfessionalEquipmentFilters
                 selectedCategory={selectedCategory}
                 onCategoryChange={setSelectedCategory}
-                priceRange={priceRange}
-                onPriceRangeChange={setPriceRange}
               />
             </div>
           </div>
@@ -198,7 +194,6 @@ export const ProfessionalEquipmentPage = () => {
                 <Button
                   onClick={() => {
                     setSelectedCategory('');
-                    setPriceRange({ min: 0, max: 5000000 });
                   }}
                   variant="outline"
                 >
@@ -264,8 +259,6 @@ export const ProfessionalEquipmentPage = () => {
         onClose={() => setShowMobileFilters(false)}
         selectedCategory={selectedCategory}
         onCategoryChange={setSelectedCategory}
-        priceRange={priceRange}
-        onPriceRangeChange={setPriceRange}
       />
 
       {/* Modal de cotización */}

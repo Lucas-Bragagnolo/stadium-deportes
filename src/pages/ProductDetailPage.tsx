@@ -1,353 +1,330 @@
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { getProduct, getProductDescription, getRelatedProducts } from '../services/api';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { ShoppingCart, Zap, Heart, ArrowLeft, Share2 } from 'lucide-react';
+import { useProductDetail } from '../hooks/useProductDetail';
+import { useProductVariants, useProductQuantity } from '../hooks/useProduct';
+import { useCarrito } from '../context/CarritoContext';
 import { Button } from '../components/ui/Button';
-import { Loader } from '../components/ui/Loader';
-import { formatPrice } from '../utils/helpers';
-import { useCartStore } from '../store/cartStore';
-import visaLogo from '/assets/medios/visa.svg';
-import mastercardLogo from '/assets/medios/mastercard.svg';
-import mercadopagoLogo from '/assets/medios/mercadopago.svg';
-import rapipagoLogo from '/assets/medios/rapipago.svg';
-import pagofacilLogo from '/assets/medios/pagofacil.svg';
+import { ProductGallery } from '../components/products/ProductGallery';
+import { ProductInfo } from '../components/products/ProductInfo';
+import { ProductDescription } from '../components/products/ProductDescription';
+import { PriceDisplay } from '../components/products/PriceDisplay';
+import { VariantSelector } from '../components/products/VariantSelector';
+import { QuantitySelector } from '../components/products/QuantitySelector';
+import { ProductTabs } from '../components/products/ProductTabs';
+import { RelatedProducts } from '../components/products/RelatedProducts';
+import { PageLoading } from '../components/ui/Loading';
 
-export const ProductDetailPage = () => {
-  const { id } = useParams<{ id: string }>();
+
+interface ProductDetailPageProps {
+  productId?: string | number;
+}
+
+export const ProductDetailPage = ({ productId: propProductId }: ProductDetailPageProps) => {
+  const { id: paramProductId } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [quantity, setQuantity] = useState(1);
-  const addToCart = useCartStore(state => state.addItem);
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
-  // Obtener datos del producto
-  const { 
-    data: product, 
-    isLoading: productLoading, 
-    error: productError 
-  } = useQuery({
-    queryKey: ['product', id],
-    queryFn: () => getProduct(id!),
-    enabled: !!id,
-  });
+  // Usar productId de props o parámetros de URL, convertir a string
+  const productId = propProductId?.toString() || paramProductId;
+  
+  // Obtener el ID de variante pre-seleccionada desde la URL
+  const initialVariantId = searchParams.get('variante') || undefined;
 
-  // Obtener descripción del producto
-  const { 
-    data: description, 
-    isLoading: descriptionLoading 
-  } = useQuery({
-    queryKey: ['product-description', id],
-    queryFn: () => getProductDescription(id!),
-    enabled: !!id,
-  });
+  // Obtener el producto desde la API
+  const { data: productResponse, isLoading, isError } = useProductDetail(productId);
+  
+  // Extraer el producto de la respuesta
+  const product = productResponse?.data;
 
-  // Obtener productos relacionados
-  const { 
-    data: relatedProducts 
-  } = useQuery({
-    queryKey: ['related-products', id],
-    queryFn: () => getRelatedProducts(id!),
-    enabled: !!id,
-  });
-
-  const handleAddToCart = () => {
-    if (!product) return;
-
-    const cartItem = {
-      id: product.id,
-      title: product.title,
-      price: product.price,
-      quantity,
-      thumbnail: product.thumbnail,
-      availableQuantity: product.available_quantity,
-    };
-
-    addToCart(cartItem);
-    
-    // Mostrar confirmación o redirigir al carrito
-    alert('Producto agregado al carrito');
+  // Hooks para manejo de estado del producto (usar producto placeholder mientras carga)
+  const placeholderProduct = {
+    id: '',
+    nombre: '',
+    descripcion: '',
+    precio: 0,
+    imagenes: [],
+    categorias: [],
+    stock: 0,
+    activo: false,
   };
+  
+  const {
+    selectedVariant,
+    availableStock,
+    currentImages,
+    hasStock,
+    hasVariants,
+    handleVariantChange,
+    allVariants
+  } = useProductVariants(product || placeholderProduct as any, { initialVariantId });
 
-  if (productLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader size="lg" />
-      </div>
-    );
+  const {
+    quantity,
+    handleQuantityChange
+  } = useProductQuantity(availableStock);
+
+  const { agregarAlCarrito } = useCarrito();
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
+
+  // Mostrar loading mientras carga
+  if (isLoading) {
+    return <PageLoading />;
   }
 
-  if (productError || !product) {
+  // Si no se encuentra el producto o hay error, mostrar mensaje
+  if (isError || !product) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-red-600 mb-4">Producto no encontrado</h1>
-          <p className="text-gray-600 mb-4">El producto que buscas no existe o no está disponible.</p>
-          <Button onClick={() => navigate('/productos')}>
-            Volver a productos
+        <div className="text-center space-y-4">
+          <h1 className="text-2xl font-bold text-secondary-900">Producto no encontrado</h1>
+          <p className="text-secondary-600">
+            El producto que buscas no existe o ha sido eliminado.
+          </p>
+          <Button onClick={() => navigate('/')} variant="primary">
+            Volver al inicio
           </Button>
         </div>
       </div>
     );
   }
 
-  const images = product.pictures?.length > 0 ? product.pictures : [{ 
-    id: '1', 
-    url: product.thumbnail, 
-    secure_url: product.thumbnail,
-    size: '500x500',
-    max_size: '1200x1200'
-  }];
+  // Manejar agregar al carrito
+  const handleAddToCart = () => {
+    try {
+      setIsAddingToCart(true);
+      agregarAlCarrito(product, selectedVariant, quantity);
+      setShowSuccessMessage(true);
+      setTimeout(() => setShowSuccessMessage(false), 3000);
+    } catch (error) {
+      console.error('Error al agregar al carrito:', error);
+    } finally {
+      setIsAddingToCart(false);
+    }
+  };
+
+  // Manejar compra directa
+  const handleBuyNow = () => {
+    try {
+      setIsAddingToCart(true);
+      agregarAlCarrito(product, selectedVariant, quantity);
+      // Redirigir al carrito
+      navigate('/carrito');
+    } catch (error) {
+      console.error('Error al agregar al carrito:', error);
+    } finally {
+      setIsAddingToCart(false);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 md:px-40 py-8">
-        {/* Breadcrumb */}
-        <nav className="mb-8">
-          <ol className="flex items-center space-x-2 text-sm text-gray-600">
-            <li>
-              <button onClick={() => navigate('/')} className="hover:text-primary-600">
-                Inicio
-              </button>
-            </li>
-            <li>→</li>
-            <li>
-              <button onClick={() => navigate('/productos')} className="hover:text-primary-600">
-                Productos
-              </button>
-            </li>
-            <li>→</li>
-            <li className="text-gray-900 font-medium">{product.title}</li>
-          </ol>
-        </nav>
-
-        <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-4 mb-12">
-          {/* Galería de imágenes */}
-          <div className="space-y-4">
-            {/* Imagen principal */}
-            <div className=" bg-white rounded-xl overflow-hidden border">
-              <img
-                src={images[selectedImageIndex]?.secure_url || images[selectedImageIndex]?.url}
-                alt={product.title}
-                className="w-full h-auto object-cover"
-              />
-            </div>
-
-            {/* Miniaturas */}
-            {images.length > 1 && (
-              <div className="flex space-x-2 overflow-x-auto">
-                {images.map((image, index) => (
-                  <button
-                    key={image.id}
-                    onClick={() => setSelectedImageIndex(index)}
-                    className={`flex-shrink-0 w-20 h-20 rounded-lg border-2 overflow-hidden ${
-                      index === selectedImageIndex ? 'border-primary-500' : 'border-gray-200'
-                    }`}
-                  >
-                    <img
-                      src={image.secure_url || image.url}
-                      alt={`${product.title} ${index + 1}`}
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Información del producto */}
-          <div className="space-y-6">
-            <div>
-              <h1 className="text-3xl font-bold text-secondary-900 mb-4">
-                {product.title}
-              </h1>
-
-              {/* Estado y ventas */}
-              <div className="flex items-center space-x-4 mb-4">
-                <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
-                  {product.condition === 'new' ? 'Nuevo' : 'Usado'}
-                </span>
-                <span className="text-gray-600 text-sm">
-                  {product.sold_quantity} vendidos
-                </span>
-                {product.reviews && (
-                  <div className="flex items-center space-x-1">
-                    <span className="text-yellow-400">★</span>
-                    <span className="text-sm text-gray-600">
-                      {product.reviews.rating_average} ({product.reviews.total})
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Precio */}
-              <div className="mb-6">
-                {product.original_price && product.original_price > product.price && (
-                  <p className="text-lg text-gray-500 line-through">
-                    {formatPrice(product.original_price, product.currency_id)}
-                  </p>
-                )}
-                <p className="text-4xl font-bold text-primary-600">
-                  {formatPrice(product.price, product.currency_id)}
-                </p>
-                {product.original_price && product.original_price > product.price && (
-                  <p className="text-green-600 font-medium">
-                    {Math.round((1 - product.price / product.original_price) * 100)}% de descuento
-                  </p>
-                )}
-              </div>
-
-              {/* Disponibilidad */}
-              <div className="mb-6">
-                <p className="text-sm text-gray-600">
-                  Stock disponible: {product.available_quantity} unidades
-                </p>
-              </div>
-
-              {/* Selector de cantidad y botón de compra */}
-              <div className="space-y-4">
-                <div className="flex items-center space-x-4">
-                  <label htmlFor="quantity" className="text-sm font-medium text-gray-700">
-                    Cantidad:
-                  </label>
-                  <select
-                    id="quantity"
-                    value={quantity}
-                    onChange={(e) => setQuantity(Number(e.target.value))}
-                    className="border border-gray-300 rounded-md px-3 py-2 text-sm"
-                  >
-                    {Array.from({ length: Math.min(10, product.available_quantity) }, (_, i) => (
-                      <option key={i + 1} value={i + 1}>
-                        {i + 1}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-3">
-                  <Button
-                    onClick={handleAddToCart}
-                    className="w-full"
-                    size="lg"
-                    disabled={product.available_quantity === 0}
-                  >
-                    {product.available_quantity === 0 ? 'Sin stock' : 'Agregar al carrito'}
-                  </Button>
-                  
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    size="lg"
-                  >
-                    Comprar ahora
-                  </Button>
-                </div>
-              </div>
-
-              {/* Medios de pago */}
-              <div
-                className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 mt-2"
-                style={{ maxWidth: 400 }}
-              >
-                <h3 className="text-base font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <svg className="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path d="M3 10h18M3 6h18M3 14h18M3 18h18" />
-                  </svg>
-                  Medios de pago
-                </h3>
-                <div className="flex flex-wrap gap-3 items-center justify-start">
-                  <img src={visaLogo} alt="Visa" className="h-7 w-auto transition-opacity duration-700 animate-fade-in" />
-                  <img src={mastercardLogo} alt="Mastercard" className="h-7 w-auto transition-opacity duration-700  animate-fade-in" />
-                  <img src={mercadopagoLogo} alt="Mercado Pago" className="h-7 w-auto transition-opacity duration-700 animate-fade-in" />
-                  <img src={rapipagoLogo} alt="Rapipago" className="h-7 w-auto transition-opacity duration-700 animate-fade-in" />
-                  <img src={pagofacilLogo} alt="Pago Fácil" className="h-7 w-auto transition-opacity duration-700 animate-fade-in" />
-                </div>
-                <p className="text-xs text-gray-500 mt-3">
-                  Aceptamos tarjetas, Mercado Pago, y pagos en efectivo en Rapipago/Pago Fácil.
-                </p>
-              </div>
-
-              {/* Información de envío */}
-              {product.shipping && (
-                <div className="border-t pt-6">
-                  <h3 className="font-medium text-gray-900 mb-2">Información de envío</h3>
-                  <div className="space-y-1 text-sm text-gray-600">
-                    {product.shipping.free_shipping && (
-                      <p className="text-green-600 font-medium">✓ Envío gratis</p>
-                    )}
-                    {product.shipping.local_pick_up && (
-                      <p>✓ Retiro en local disponible</p>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+    <div className="min-h-screen bg-slate-50">
+      {/* Breadcrumb/Navegación */}
+      <div className="bg-gray-50 border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <button
+            onClick={() => navigate(-1)}
+            className="flex items-center space-x-2 text-secondary-600 hover:text-primary-600 transition-colors duration-200"
+          >
+            <ArrowLeft size={20} />
+            <span>Volver</span>
+          </button>
         </div>
+      </div>
 
-        {/* Descripción */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-12">
-          <h2 className="text-2xl font-bold text-secondary-900 mb-4">Descripción</h2>
-          {descriptionLoading ? (
-            <div className="flex justify-center py-8">
-              <Loader />
-            </div>
-          ) : (
-            <div className="prose max-w-none">
-              <p className="text-gray-700 leading-relaxed whitespace-pre-line">
-                {description || 'No hay descripción disponible para este producto.'}
-              </p>
-            </div>
-          )}
-        </div>
+      {/* Contenido principal */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-white">
+        {/* Layout principal - Grid responsive */}
+        <div className="product-detail-grid mb-12">
+          {/* Columna izquierda (60%) - Galería + Información descriptiva */}
+          <div className="space-y-8">
+            {/* Galería de imágenes */}
+            <ProductGallery 
+              images={currentImages}
+              productName={product.nombre}
+            />
 
-        {/* Características */}
-        {product.attributes && product.attributes.length > 0 && (
-          <div className="bg-white rounded-xl shadow-lg p-6 mb-12">
-            <h2 className="text-2xl font-bold text-secondary-900 mb-4">Características</h2>
-            <dl className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {product.attributes.map((attr) => (
-                <div key={attr.id} className="border-b border-gray-100 pb-2">
-                  <dt className="font-medium text-gray-900">{attr.name}</dt>
-                  <dd className="text-gray-600">{attr.value_name}</dd>
-                </div>
-              ))}
-            </dl>
+            {/* Información descriptiva debajo de las imágenes (solo desktop) */}
+            <div className="hidden lg:block product-description-section">
+              <ProductDescription product={product} />
+            </div>
           </div>
-        )}
 
-        {/* Productos relacionados */}
-        {relatedProducts && relatedProducts.length > 0 && (
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <h2 className="text-2xl font-bold text-secondary-900 mb-6">Productos relacionados</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {relatedProducts.slice(0, 4).map((relatedProduct) => (
-                <div key={relatedProduct.id} className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
-                  <img
-                    src={relatedProduct.thumbnail}
-                    alt={relatedProduct.title}
-                    className="w-full h-48 object-cover"
+          {/* Columna derecha (40%) - Caja de compra sticky */}
+          <div>
+            <div className="purchase-box-sticky">
+              {/* Tarjeta de compra */}
+              <div className="bg-white border-secondary-200 rounded-xl purchase-box-shadow p-4 lg:p-4 space-y-2">
+                {/* Información básica del producto */}
+                <ProductInfo product={product} />
+
+                {/* Precio */}
+                <div className="border-t border-secondary-100 pt-4">
+                  <PriceDisplay 
+                    product={product}
+                    selectedVariant={selectedVariant}
                   />
-                  <div className="p-4">
-                    <h3 className="font-medium text-gray-900 text-sm line-clamp-2 mb-2">
-                      {relatedProduct.title}
-                    </h3>
-                    <p className="text-lg font-bold text-primary-600">
-                      {formatPrice(relatedProduct.price, relatedProduct.currency_id)}
-                    </p>
+                </div>
+
+                {/* Selector de variantes */}
+                {hasVariants && (
+                  <div className="border-t border-secondary-100 pt-6">
+                    <VariantSelector
+                      variants={allVariants}
+                      selectedVariant={selectedVariant}
+                      onVariantChange={handleVariantChange}
+                    />
+                  </div>
+                )}
+
+                {/* Selector de cantidad */}
+                {hasStock && (
+                  <div className="border-t border-secondary-100 pt-6">
+                    <QuantitySelector
+                      maxQuantity={availableStock}
+                      onQuantityChange={handleQuantityChange}
+                    />
+                  </div>
+                )}
+
+                {/* Botones de acción */}
+                <div className="border-t border-secondary-100 pt-6 space-y-4">
+                  {hasStock ? (
+                    <>
+                      {/* Comprar ahora */}
+                      <Button
+                        variant="primary"
+                        size="lg"
+                        fullWidth
+                        loading={isAddingToCart}
+                        onClick={handleBuyNow}
+                        leftIcon={<Zap size={20} />}
+                      >
+                        Comprar ahora
+                      </Button>
+
+                      {/* Agregar al carrito */}
+                      <Button
+                        variant="outline"
+                        size="lg"
+                        fullWidth
+                        loading={isAddingToCart}
+                        onClick={handleAddToCart}
+                        leftIcon={<ShoppingCart size={20} />}
+                      >
+                        Agregar al carrito
+                      </Button>
+                    </>
+                  ) : (
                     <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full mt-2"
-                      onClick={() => navigate(`/producto/${relatedProduct.id}`)}
+                      variant="secondary"
+                      size="lg"
+                      fullWidth
+                      disabled
                     >
-                      Ver detalle
+                      Sin stock disponible
+                    </Button>
+                  )}
+
+                  {/* Acciones secundarias */}
+                  <div className="flex space-x-2 pt-2">
+                    <Button
+                      variant="ghost"
+                      size="md"
+                      fullWidth
+                      leftIcon={<Heart size={18} />}
+                    >
+                      Favoritos
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="md"
+                      fullWidth
+                      leftIcon={<Share2 size={18} />}
+                    >
+                      Compartir
                     </Button>
                   </div>
                 </div>
-              ))}
+
+                {/* Mensaje de éxito */}
+                {showSuccessMessage && (
+                  <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <span className="text-green-800 font-medium">
+                        ¡Producto agregado al carrito exitosamente!
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        )}
+        </div>
+
+        {/* Información descriptiva en mobile/tablet (debajo de la caja de compra) */}
+        <div className="lg:hidden mb-12 product-description-section">
+          <ProductDescription product={product} />
+        </div>
+
+        {/* Tabs con información detallada */}
+        <div className="mb-12">
+          <ProductTabs product={product} />
+        </div>
+
+        {/* Productos relacionados - TODO: obtener de API */}
+        <RelatedProducts
+          products={[]}
+          currentProductId={product.id}
+          title="Productos relacionados"
+        />
       </div>
+
+      {/* Barra flotante en móvil */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg z-10">
+        <div className="flex space-x-3">
+          {hasStock ? (
+            <>
+              <Button
+                variant="outline"
+                size="md"
+                loading={isAddingToCart}
+                onClick={handleAddToCart}
+                leftIcon={<ShoppingCart size={18} />}
+                className="flex-1"
+              >
+                Carrito
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
+                loading={isAddingToCart}
+                onClick={handleBuyNow}
+                leftIcon={<Zap size={18} />}
+                className="flex-1"
+              >
+                Comprar
+              </Button>
+            </>
+          ) : (
+            <Button
+              variant="secondary"
+              size="md"
+              fullWidth
+              disabled
+            >
+              Sin stock
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Espaciado adicional en móvil para la barra flotante */}
+      <div className="lg:hidden h-20"></div>
+      
+
     </div>
   );
 };

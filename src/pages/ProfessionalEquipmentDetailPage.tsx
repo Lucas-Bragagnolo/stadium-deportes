@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { PROFESSIONAL_EQUIPMENT } from '../data/professionalEquipment';
+import { EQUIPAMIENTO_PROFESIONAL } from '../data/professionalEquipment';
 import { Button } from '../components/ui/Button';
 import { QuoteRequestModal } from '../components/professional/QuoteRequestModal';
-import { formatPrice } from '../utils/helpers';
 
 export const ProfessionalEquipmentDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -11,7 +10,7 @@ export const ProfessionalEquipmentDetailPage = () => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [showQuoteModal, setShowQuoteModal] = useState(false);
 
-  const equipment = PROFESSIONAL_EQUIPMENT.find(item => item.id === id);
+  const equipment = EQUIPAMIENTO_PROFESIONAL.find(item => item.id === id);
 
   if (!equipment) {
     return (
@@ -58,7 +57,7 @@ export const ProfessionalEquipmentDetailPage = () => {
               Equipamiento Profesional
             </Link>
             <span className="text-gray-400">/</span>
-            <span className="text-gray-900 font-medium">{equipment.name}</span>
+            <span className="text-gray-900 font-medium">{equipment.nombre}</span>
           </nav>
         </div>
       </div>
@@ -70,11 +69,11 @@ export const ProfessionalEquipmentDetailPage = () => {
             {/* Imagen principal */}
             <div className="relative aspect-square bg-white rounded-2xl shadow-lg overflow-hidden">
               <img
-                src={equipment.images[selectedImage]}
-                alt={equipment.name}
+                src={equipment.imagenes[selectedImage]}
+                alt={equipment.nombre}
                 className="w-full h-full object-cover"
               />
-              {equipment.financing && (
+              {equipment.financiacion && (
                 <div className="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium">
                   Financiación disponible
                 </div>
@@ -82,9 +81,9 @@ export const ProfessionalEquipmentDetailPage = () => {
             </div>
 
             {/* Miniaturas */}
-            {equipment.images.length > 1 && (
+            {equipment.imagenes.length > 1 && (
               <div className="flex space-x-2 overflow-x-auto">
-                {equipment.images.map((image, index) => (
+                {equipment.imagenes.map((image, index) => (
                   <button
                     key={index}
                     onClick={() => setSelectedImage(index)}
@@ -96,7 +95,7 @@ export const ProfessionalEquipmentDetailPage = () => {
                   >
                     <img
                       src={image}
-                      alt={`${equipment.name} ${index + 1}`}
+                      alt={`${equipment.nombre} ${index + 1}`}
                       className="w-full h-full object-cover"
                     />
                   </button>
@@ -110,10 +109,10 @@ export const ProfessionalEquipmentDetailPage = () => {
             {/* Encabezado */}
             <div>
               <div className="flex items-center space-x-3 mb-4">
-                <span className={`px-3 py-1 rounded-full text-sm font-medium border ${getCategoryColor(equipment.category)}`}>
-                  {getCategoryName(equipment.category)}
+                <span className={`px-3 py-1 rounded-full text-sm font-medium border ${getCategoryColor(equipment.categoria)}`}>
+                  {getCategoryName(equipment.categoria)}
                 </span>
-                {equipment.isAvailable ? (
+                {equipment.disponible ? (
                   <span className="flex items-center text-green-600 text-sm font-medium">
                     <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
                     Disponible
@@ -127,35 +126,35 @@ export const ProfessionalEquipmentDetailPage = () => {
               </div>
               
               <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
-                {equipment.name}
+                {equipment.nombre}
               </h1>
               
               <p className="text-lg text-gray-600 leading-relaxed">
-                {equipment.description}
+                {equipment.descripcion}
               </p>
             </div>
 
-            {/* Precio */}
+            {/* Información de servicio */}
             <div className="bg-gradient-to-r from-primary-50 to-primary-100 rounded-xl p-6 border border-primary-200">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-primary-700 font-medium mb-1">Precio desde</p>
-                  <p className="text-3xl font-bold text-primary-900">
-                    {formatPrice(equipment.price.min)}
-                    {equipment.price.max && (
-                      <span className="text-lg font-normal text-primary-700">
-                        {' - ' + formatPrice(equipment.price.max)}
+                <div className="flex-1">
+                  <p className="text-sm text-primary-700 font-medium mb-2">Servicios incluidos</p>
+                  <div className="flex flex-wrap gap-2">
+                    {equipment.instalacion && (
+                      <span className="inline-flex items-center text-sm text-primary-700 bg-white px-3 py-1 rounded-full">
+                        ✓ Instalación incluida
                       </span>
                     )}
-                  </p>
-                  <p className="text-sm text-primary-600 mt-1">
-                    {equipment.installation && '✓ Instalación incluida'} 
-                    {equipment.financing && ' • Financiación disponible'}
-                  </p>
+                    {equipment.financiacion && (
+                      <span className="inline-flex items-center text-sm text-primary-700 bg-white px-3 py-1 rounded-full">
+                        ✓ Financiación disponible
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="text-right">
+                <div className="text-right ml-4">
                   <p className="text-sm text-primary-700 mb-1">Tiempo de entrega</p>
-                  <p className="text-lg font-semibold text-primary-900">{equipment.leadTime}</p>
+                  <p className="text-lg font-semibold text-primary-900">{equipment.tiempoEntrega}</p>
                 </div>
               </div>
             </div>
@@ -189,12 +188,12 @@ export const ProfessionalEquipmentDetailPage = () => {
                   </div>
                   <div>
                     <p className="font-semibold text-gray-900">Garantía</p>
-                    <p className="text-sm text-gray-600">{equipment.warranty}</p>
+                    <p className="text-sm text-gray-600">{equipment.garantia}</p>
                   </div>
                 </div>
               </div>
 
-              {equipment.installation && (
+              {equipment.instalacion && (
                 <div className="bg-white rounded-lg p-4 border border-gray-200">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
@@ -218,17 +217,17 @@ export const ProfessionalEquipmentDetailPage = () => {
           <h2 className="text-2xl font-bold text-gray-900 mb-8">Especificaciones Técnicas</h2>
           <div className="bg-white rounded-xl shadow-lg overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0">
-              {equipment.specifications.map((spec, index) => (
+              {equipment.especificaciones.map((spec, index) => (
                 <div 
                   key={index}
                   className={`p-6 border-b border-r border-gray-200 ${
                     index % 3 === 2 ? 'lg:border-r-0' : ''
                   } ${
-                    index >= equipment.specifications.length - 3 ? 'border-b-0' : ''
+                    index >= equipment.especificaciones.length - 3 ? 'border-b-0' : ''
                   }`}
                 >
-                  <dt className="text-sm font-medium text-gray-600 mb-2">{spec.label}</dt>
-                  <dd className="text-lg font-semibold text-gray-900">{spec.value}</dd>
+                  <dt className="text-sm font-medium text-gray-600 mb-2">{spec.etiqueta}</dt>
+                  <dd className="text-lg font-semibold text-gray-900">{spec.valor}</dd>
                 </div>
               ))}
             </div>
@@ -239,7 +238,7 @@ export const ProfessionalEquipmentDetailPage = () => {
         <div className="mt-16">
           <h2 className="text-2xl font-bold text-gray-900 mb-8">Características Principales</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {equipment.features.map((feature, index) => (
+            {equipment.caracteristicas.map((feature, index) => (
               <div key={index} className="flex items-center space-x-3 bg-white rounded-lg p-4 border border-gray-200">
                 <div className="w-6 h-6 bg-primary-100 rounded-full flex items-center justify-center flex-shrink-0">
                   <svg className="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">

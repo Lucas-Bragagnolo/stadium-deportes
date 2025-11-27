@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import logo from '../../assets/logo.jpg';
+import logo from '/assets/logo-transparente.png';
 import { 
   Phone, 
   Mail, 
@@ -11,7 +11,7 @@ import {
   Truck,
   Shield
 } from 'lucide-react';
-import { APP_CONFIG, BASKETBALL_CATEGORIES } from '../../utils/constants';
+import { APP_CONFIG } from '../../utils/constants';
 
 export const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -20,18 +20,17 @@ export const Footer = () => {
     <footer className="bg-secondary-900 text-white">
       {/* Sección principal del footer */}
       <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {/* Información de la empresa */}
           <div className="space-y-4">
             <div className="flex items-center space-x-3">
 
               <div>
-                <img src={logo} alt="Stadium deportes" className="w-24  mb-1" />              
+                <img src={logo} alt="Stadium deportes" className="w-40  mb-1" />              
               </div>
             </div>
             <p className="text-secondary-300 leading-relaxed">
-              Tu tienda especializada en equipamiento deportivo de básquet. 
-              Ofrecemos productos de la más alta calidad y servicios de instalación profesional.
+Somos especialistas en fabricación, instalación y distribución de equipamiento, pisos y accesorios deportivos para clubes, colegios, estadios, gimnasios y hogares.
             </p>
             <div className="flex space-x-4">
               <a
@@ -64,23 +63,6 @@ export const Footer = () => {
             </div>
           </div>
 
-          {/* Categorías de productos */}
-          <div className="space-y-4">
-            <h4 className="text-lg font-semibold font-display">Categorías</h4>
-            <ul className="space-y-2">
-              {BASKETBALL_CATEGORIES.slice(0, 6).map((category) => (
-                <li key={category.id}>
-                  <Link
-                    to={`/productos/${category.slug}`}
-                    className="text-secondary-300 hover:text-primary-400 transition-colors flex items-center space-x-2"
-                  >
-                    
-                    <span>{category.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
 
           {/* Enlaces útiles */}
           <div className="space-y-4">

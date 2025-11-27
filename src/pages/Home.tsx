@@ -1,30 +1,38 @@
 import { HeroSlider } from '../components/home/HeroSlider';
-import { CategoriesCarousel } from '../components/home/CategoriesCarousel';
-import { FeaturedProducts } from '../components/home/FeaturedProducts';
-import { FlooringPartners } from '../components/home/FlooringPartners';
+import { DeportesCarousel } from '../components/home/DeportesCarousel';
+import { ProjectHeroCarousel } from '../components/home/FlooringPartners';
 import { BrandsMarquee } from '../components/home/BrandsMarquee';
+import { AnimatedSection } from '../components/ui/AnimatedSection';
+import FeaturedProducts from '../components/home/FeaturedProducts';
+import { productosMock } from '../data/productosMock';
 
 export const Home = () => {
   return (
     <div className="min-h-screen">
-      {/* Hero Section */}
+      {/* slider */}
       <HeroSlider />
       
-      {/* Categories Section */}
-      <CategoriesCarousel />
+      {/*Deportes */}
+      <AnimatedSection animation="fade-up" delay={0.2}>
+        <DeportesCarousel />
+      </AnimatedSection>
 
-      {/* Brands Marquee */}
-      <BrandsMarquee />
+      {/* Marcas */}
+      <AnimatedSection animation="fade-in" delay={0.4}>
+        <BrandsMarquee />
+      </AnimatedSection>
 
             
-      {/* Flooring Partners */}
-      <FlooringPartners />
-      
-      {/* Featured Products */}
-      <FeaturedProducts />
+      {/* Estadios  */}
+      <AnimatedSection animation="slide-left" delay={0.6}>
+        <ProjectHeroCarousel />
+      </AnimatedSection>
 
-      
- 
+      {/* Productos destacados  */}
+      <AnimatedSection animation="slide-left" delay={0.6}>
+        <FeaturedProducts productos={productosMock} />
+      </AnimatedSection>
+
       
       {/* Newsletter Subscription */}
       <section className="py-16 bg-gradient-to-r from-primary-600 to-primary-700">

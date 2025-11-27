@@ -1,0 +1,10 @@
+// Exportaciones de componentes de checkout
+export { StepIndicator } from './StepIndicator';
+export { FormularioContacto } from './FormularioContacto';
+export { FormularioDireccion } from './FormularioDireccion';
+export { SelectorEnvio } from './SelectorEnvio';
+export { SelectorPago } from './SelectorPago';
+export { ResumenCheckout } from './ResumenCheckout';
+export { ResumenFinalPedido } from './ResumenFinalPedido';
+export { ResumenColapsableMobile } from './ResumenColapsableMobile';
+export { BarraAccionFija } from './BarraAccionFija';
