@@ -4,7 +4,7 @@
  */
 
 // Configuración base de la API
-const API_BASE_URL = import.meta.env.VITE_BACKEND_API_URL || 'http://localhost:3001/api/v1';
+const API_BASE_URL = import.meta.env.VITE_BACKEND_API_URL || 'https://stadium.planbsistemas.com.ar/api';
 const API_TIMEOUT = Number(import.meta.env.VITE_BACKEND_TIMEOUT) || 30000;
 const DEBUG_MODE = import.meta.env.VITE_ENABLE_DEBUG_LOGS === 'true';
 

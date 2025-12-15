@@ -12,13 +12,14 @@ import { EQUIPAMIENTO_PROFESIONAL, CATEGORIAS_EQUIPAMIENTO } from '../data/profe
 // Endpoints de la API
 const ENDPOINTS = {
   list: '/equipamientos/lista.php',
-  detail: '/equipamientos/detalle.php',
+  detail: '/equipamientos/lista.php',
   categories: '/equipamientos/categorias.php',
 };
 
 // Interfaces para las respuestas de la API
 export interface EquipmentListParams {
   categoria?: string;
+  deporte?: string; // Filtrar por deporte (ej: 'Básquet')
   instalacion?: boolean;
   financiacion?: boolean;
   garantia?: string;
@@ -66,6 +67,13 @@ function mockGetEquipmentList(params: EquipmentListParams = {}): EquipmentListRe
   // Filtrar por categoría
   if (params.categoria) {
     filtered = filtered.filter(item => item.categoria === params.categoria);
+  }
+
+  // Filtrar por deporte
+  if (params.deporte) {
+    filtered = filtered.filter(item => 
+      item.deporte?.toLowerCase() === params.deporte!.toLowerCase()
+    );
   }
 
   // Filtrar por instalación
@@ -134,6 +142,7 @@ export async function getEquipmentList(params: EquipmentListParams = {}): Promis
     const queryParams = new URLSearchParams();
     
     if (params.categoria) queryParams.append('categoria', params.categoria);
+    if (params.deporte) queryParams.append('deporte', params.deporte);
     if (params.instalacion !== undefined) queryParams.append('instalacion', String(params.instalacion));
     if (params.financiacion !== undefined) queryParams.append('financiacion', String(params.financiacion));
     if (params.garantia) queryParams.append('garantia', params.garantia);

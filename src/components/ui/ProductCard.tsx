@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import type { Producto } from '../../types/producto';
 import type { ProductoAplanado } from '../../utils/productVariants';
 import { formatPrice } from '../../utils/helpers';
+import { calcularPriceInfoAplanado, type PriceInfo } from '../../utils/pricing';
 
 interface ProductCardProps {
   product: Producto | ProductoAplanado;
@@ -13,6 +14,42 @@ interface ProductCardProps {
 // Type guard para verificar si es un ProductoAplanado
 function isProductoAplanado(product: Producto | ProductoAplanado): product is ProductoAplanado {
   return 'productoId' in product;
+}
+
+/**
+ * Calcula la información de precios de forma robusta
+ * Compara el precio de la variante con el precio base del producto padre
+ */
+function calcularInfoPrecio(product: Producto | ProductoAplanado): PriceInfo | null {
+  if (!product.precio || product.precio <= 0) {
+    return null;
+  }
+
+  // Si es un producto aplanado, usar la función específica
+  if (isProductoAplanado(product)) {
+    return calcularPriceInfoAplanado(product, product.precioBaseProductoPadre);
+  }
+
+  // Para productos normales, calcular manualmente
+  const precioOriginal = product.precio;
+  const precioFinal = product.precioDeDescuento && product.precioDeDescuento < precioOriginal
+    ? product.precioDeDescuento
+    : precioOriginal;
+  
+  const tieneDescuento = precioFinal < precioOriginal;
+  const ahorro = tieneDescuento ? precioOriginal - precioFinal : 0;
+  const porcentajeDescuento = tieneDescuento && precioOriginal > 0
+    ? Math.round((ahorro / precioOriginal) * 100)
+    : 0;
+
+  return {
+    precioOriginal,
+    precioFinal,
+    tieneDescuento,
+    porcentajeDescuento,
+    ahorro,
+    moneda: 'ARS',
+  };
 }
 
 export const ProductCard = ({ product, className = '', layout = 'grid' }: ProductCardProps) => {
@@ -31,22 +68,13 @@ export const ProductCard = ({ product, className = '', layout = 'grid' }: Produc
     }
   };
 
-  // El precio ya viene definido en el nuevo tipo Producto
-  const priceInfo = product.precio && product.precio > 0 ? {
-    amount: product.precio,
-    discountAmount: product.precioDeDescuento,
-    currency: 'ARS' // Por defecto para Argentina
-  } : null;
+  // Calcular información de precios usando la función robusta
+  const priceInfo = calcularInfoPrecio(product);
 
   // Verificar si hay stock disponible
   const hasStock = product.variantes?.some(variante => 
     variante.stock > 0
   ) || product.stock > 0;
-
-  // Calcular porcentaje de descuento
-  const discountPercentage = priceInfo?.discountAmount 
-    ? Math.round(((priceInfo.amount - priceInfo.discountAmount) / priceInfo.amount) * 100)
-    : 0;
 
   // Layout horizontal estilo lista (para mobile)
   if (layout === 'list') {
@@ -65,9 +93,9 @@ export const ProductCard = ({ product, className = '', layout = 'grid' }: Produc
             />
             
             {/* Badge de descuento */}
-            {discountPercentage > 0 && (
+            {priceInfo?.tieneDescuento && priceInfo.porcentajeDescuento > 0 && (
               <div className="absolute top-1 left-1 bg-green-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
-                {discountPercentage}% OFF
+                {priceInfo.porcentajeDescuento}% OFF
               </div>
             )}
 
@@ -108,18 +136,18 @@ export const ProductCard = ({ product, className = '', layout = 'grid' }: Produc
             <div className="mt-auto pt-2">
               {priceInfo ? (
                 <div className="flex flex-col">
-                  {priceInfo.discountAmount && (
+                  {priceInfo.tieneDescuento && (
                     <span className="text-xs text-gray-400 line-through">
-                      {formatPrice(priceInfo.amount, priceInfo.currency)}
+                      {formatPrice(priceInfo.precioOriginal, priceInfo.moneda)}
                     </span>
                   )}
                   <span className="text-xl font-normal text-gray-900">
-                    {formatPrice(priceInfo.discountAmount || priceInfo.amount, priceInfo.currency)}
+                    {formatPrice(priceInfo.precioFinal, priceInfo.moneda)}
                   </span>
                   {/* Cuotas */}
-                  {(priceInfo.discountAmount || priceInfo.amount) > 15000 && (
+                  {priceInfo.precioFinal > 15000 && (
                     <span className="text-[11px] text-gray-500 mt-0.5">
-                      en 12x {formatPrice(Math.round((priceInfo.discountAmount || priceInfo.amount) / 12), priceInfo.currency)}
+                      en 12x {formatPrice(Math.round(priceInfo.precioFinal / 12), priceInfo.moneda)}
                     </span>
                   )}
                 </div>
@@ -131,7 +159,7 @@ export const ProductCard = ({ product, className = '', layout = 'grid' }: Produc
             </div>
 
             {/* Envío gratis */}
-            {priceInfo && (priceInfo.discountAmount || priceInfo.amount) >= 25000 && (
+            {priceInfo && priceInfo.precioFinal >= 25000 && (
               <span className="text-[11px] text-green-600 font-medium mt-1">
                 Envío gratis
               </span>
@@ -153,14 +181,14 @@ export const ProductCard = ({ product, className = '', layout = 'grid' }: Produc
   return (
     <div
       onClick={handleProductClick}
-      className={`bg-white transition-all duration-300 overflow-hidden hover:border-primary-200 hover:shadow-xl cursor-pointer group hover-lift rounded-lg border border-gray-200 ${className}`}
+      className={`bg-transparent p-3 rounded-xl border border-transparent hover:border-gray-300 transition-all duration-200 ease-out cursor-pointer group h-full flex flex-col ${className}`}
     >
       {/* Imagen del producto */}
-      <div className="relative aspect-square overflow-hidden">
+      <div className="relative aspect-square overflow-hidden rounded-lg bg-gray-50">
         <img
           src={product.imagenes?.[0]?.url || '/placeholder-image.jpg'}
           alt={product.imagenes?.[0]?.textoAlternativo || product.nombre}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
         />
         
         {/* Múltiples imágenes indicator */}
@@ -185,7 +213,7 @@ export const ProductCard = ({ product, className = '', layout = 'grid' }: Produc
       </div>
 
       {/* Información del producto */}
-      <div className="p-4">
+      <div className="pt-4 flex flex-col flex-1">
         <h3 className="text-sm font-medium text-secondary-900 mb-3 line-clamp-2 group-hover:text-primary-600 transition-colors leading-relaxed">
           {product.nombre}
         </h3>
@@ -201,22 +229,22 @@ export const ProductCard = ({ product, className = '', layout = 'grid' }: Produc
         <div className="mb-3">
           {priceInfo ? (
             <div className="flex flex-col gap-1">
-              {priceInfo.discountAmount && (
+              {priceInfo.tieneDescuento && (
                 <p className="text-sm text-gray-500 line-through">
-                  {formatPrice(priceInfo.amount, priceInfo.currency)}
+                  {formatPrice(priceInfo.precioOriginal, priceInfo.moneda)}
                 </p>
               )}
               <p className="text-xl font-bold text-primary-600">
-                {formatPrice(priceInfo.discountAmount || priceInfo.amount, priceInfo.currency)}
+                {formatPrice(priceInfo.precioFinal, priceInfo.moneda)}
                 {product.variantes && product.variantes.length > 1 && (
                   <span className="text-sm text-gray-500 font-normal ml-1">
                     desde
                   </span>
                 )}
               </p>
-              {priceInfo.discountAmount && (
+              {priceInfo.tieneDescuento && priceInfo.porcentajeDescuento > 0 && (
                 <p className="text-xs text-green-600 font-medium">
-                  {discountPercentage}% OFF
+                  {priceInfo.porcentajeDescuento}% OFF
                 </p>
               )}
             </div>
@@ -227,8 +255,8 @@ export const ProductCard = ({ product, className = '', layout = 'grid' }: Produc
           )}
         </div>
 
-        {/* Información adicional */}
-        <div className="flex items-center justify-between text-xs text-gray-600">
+        {/* Información adicional - empujada hacia abajo */}
+        <div className="flex items-center justify-between text-xs text-gray-600 mt-auto">
           <div className="flex items-center gap-2">
             {/* Número de variantes */}
             {product.variantes && product.variantes.length > 1 && (

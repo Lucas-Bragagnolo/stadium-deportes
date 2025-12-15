@@ -17,6 +17,31 @@ interface VariantOption {
   }>;
 }
 
+/**
+ * Genera un nombre descriptivo para una variante
+ * Usa las opciones si existen, sino usa el SKU o un nombre genérico
+ */
+function getVariantDisplayName(variant: Variante, index: number): string {
+  // Si tiene opciones definidas, usarlas
+  if (variant.opciones && variant.opciones.length > 0) {
+    return variant.opciones.map(op => op.valor).join(' / ');
+  }
+  
+  // Intentar extraer un nombre del SKU (después del último guión)
+  if (variant.sku) {
+    const skuParts = variant.sku.split('-');
+    if (skuParts.length > 1) {
+      const lastPart = skuParts[skuParts.length - 1];
+      // Capitalizar primera letra
+      return lastPart.charAt(0).toUpperCase() + lastPart.slice(1).toLowerCase();
+    }
+    return variant.sku;
+  }
+  
+  // Fallback: usar índice
+  return `Opción ${index + 1}`;
+}
+
 export const VariantSelector = ({ 
   variants, 
   selectedVariant, 
@@ -25,7 +50,10 @@ export const VariantSelector = ({
 }: VariantSelectorProps) => {
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
 
-  // Organizar variantes por opciones
+  // Verificar si las variantes tienen opciones definidas
+  const hasDefinedOptions = variants.some(v => v.opciones && v.opciones.length > 0);
+
+  // Organizar variantes por opciones (solo si tienen opciones definidas)
   const organizeVariantOptions = (): VariantOption[] => {
     const optionsMap = new Map<string, Set<string>>();
     
@@ -70,7 +98,7 @@ export const VariantSelector = ({
 
   // Inicializar opciones seleccionadas con la variante actual
   useEffect(() => {
-    if (selectedVariant) {
+    if (selectedVariant && selectedVariant.opciones) {
       const newSelectedOptions: Record<string, string> = {};
       selectedVariant.opciones.forEach(option => {
         newSelectedOptions[option.nombre] = option.valor;
@@ -127,10 +155,141 @@ export const VariantSelector = ({
     });
   };
 
+  // No mostrar si no hay variantes o solo hay una
   if (!variants || variants.length <= 1) {
     return null;
   }
 
+  // ========================================
+  // RENDER: Variantes SIN opciones definidas
+  // ========================================
+  if (!hasDefinedOptions) {
+    return (
+      <div className={`space-y-4 ${className}`}>
+        <div className="space-y-2.5">
+          <h3 className="text-base font-medium text-secondary-900">
+            Seleccionar variante
+          </h3>
+
+          <div className="flex flex-wrap gap-3">
+            {variants.map((variant, index) => {
+              const isSelected = selectedVariant?.id === variant.id;
+              const isAvailable = variant.stock > 0;
+              const displayName = getVariantDisplayName(variant, index);
+              const hasImages = variant.imagenes && variant.imagenes.length > 0;
+
+              if (hasImages) {
+                // Renderizar con imagen miniatura
+                return (
+                  <button
+                    key={variant.id}
+                    onClick={() => onVariantChange(variant)}
+                    disabled={!isAvailable}
+                    className={`
+                      group relative flex flex-col items-center space-y-1.5 transition-all duration-200
+                      ${!isAvailable ? 'cursor-not-allowed opacity-60' : 'hover:scale-105'}
+                    `}
+                  >
+                    {/* Contenedor de imagen miniatura */}
+                    <div className={`
+                      relative w-16 h-16 md:w-20 md:h-20 rounded-lg overflow-hidden border-2 transition-all duration-200
+                      ${isSelected
+                        ? 'border-primary-500 ring-2 ring-primary-200'
+                        : isAvailable
+                          ? 'border-secondary-300 group-hover:border-secondary-400'
+                          : 'border-secondary-200'
+                      }
+                    `}>
+                      <img 
+                        src={variant.imagenes![0].url} 
+                        alt={variant.imagenes![0].textoAlternativo || displayName}
+                        className="w-full h-full object-cover"
+                      />
+                      
+                      {/* Overlay cuando está seleccionado */}
+                      {isSelected && (
+                        <div className="absolute inset-0 bg-primary-500 bg-opacity-20" />
+                      )}
+                      
+                      {/* Indicador visual de no disponible */}
+                      {!isAvailable && (
+                        <div className="absolute inset-0 bg-white bg-opacity-70 flex items-center justify-center">
+                          <div className="w-full h-0.5 bg-secondary-400 transform rotate-45"></div>
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Label debajo de la imagen */}
+                    <span className={`
+                      text-xs text-center block leading-tight max-w-[5rem] truncate
+                      ${isSelected
+                        ? 'text-primary-700 font-medium'
+                        : isAvailable
+                          ? 'text-secondary-700'
+                          : 'text-secondary-400'
+                      }
+                    `}>
+                      {displayName}
+                    </span>
+                  </button>
+                );
+              } else {
+                // Renderizar solo con texto
+                return (
+                  <button
+                    key={variant.id}
+                    onClick={() => onVariantChange(variant)}
+                    disabled={!isAvailable}
+                    className={`
+                      relative px-4 py-2 border-2 rounded-lg text-sm font-medium transition-all duration-200
+                      ${isSelected
+                        ? 'border-primary-500 bg-primary-50 text-primary-700 ring-2 ring-primary-200'
+                        : isAvailable
+                          ? 'border-secondary-300 bg-white text-secondary-700 hover:border-secondary-400 hover:bg-secondary-50'
+                          : 'border-secondary-200 bg-secondary-50 text-secondary-400 cursor-not-allowed'
+                      }
+                    `}
+                  >
+                    {displayName}
+                    
+                    {/* Indicador visual para opciones no disponibles */}
+                    {!isAvailable && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="w-full h-0.5 bg-secondary-400 transform rotate-45 absolute"></div>
+                      </div>
+                    )}
+                  </button>
+                );
+              }
+            })}
+          </div>
+
+          {/* Información de stock para la variante seleccionada */}
+          {selectedVariant && (
+            <div className="mt-1.5">
+              {selectedVariant.stock === 0 ? (
+                <p className="text-xs text-red-600">
+                  Sin stock disponible
+                </p>
+              ) : selectedVariant.stock <= 5 ? (
+                <p className="text-xs text-orange-600">
+                  ¡Solo quedan {selectedVariant.stock} unidades!
+                </p>
+              ) : (
+                <p className="text-xs text-green-600">
+                  Stock disponible ({selectedVariant.stock} unidades)
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ========================================
+  // RENDER: Variantes CON opciones definidas
+  // ========================================
   return (
     <div className={`space-y-4 ${className}`}>
       {variantOptions.map((option) => (
@@ -211,7 +370,7 @@ export const VariantSelector = ({
                   </button>
                 );
               } else {
-                // Renderizar botón solo con texto (comportamiento actual pero compacto)
+                // Renderizar botón solo con texto
                 return (
                   <button
                     key={valueOption.value}

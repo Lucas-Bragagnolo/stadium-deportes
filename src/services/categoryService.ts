@@ -9,8 +9,8 @@ import type { CategoryListResponse, CategoryDetailResponse } from '../types/api'
 
 // Endpoints de la API
 const ENDPOINTS = {
-  categories: '/categories',
-  categoryDetail: (slug: string) => `/categories/${slug}`,
+  categories: '/categorias',
+  categoryDetail: (slug: string) => `/categorias/${slug}`,
 };
 
 /**

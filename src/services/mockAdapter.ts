@@ -245,7 +245,8 @@ export const mockAdapter = {
   async getProductById(id: string): Promise<ProductDetailResponse> {
     await simulateDelay();
 
-    const producto = productosMock.find(p => p.id === id);
+    // Buscar producto comparando como string para manejar IDs numéricos o string
+    const producto = productosMock.find(p => String(p.id) === String(id));
     
     if (!producto) {
       throw new Error(`Producto con ID ${id} no encontrado`);
@@ -254,7 +255,7 @@ export const mockAdapter = {
     // Productos relacionados (misma categoría o marca)
     const related = productosMock
       .filter(p => 
-        p.id !== id && (
+        String(p.id) !== String(id) && (
           p.categorias.some(c => producto.categorias.some(pc => pc.id === c.id)) ||
           p.marca?.id === producto.marca?.id
         )
@@ -398,20 +399,24 @@ export const mockAdapter = {
   async getDeportes(): Promise<DeportesListResponse> {
     await simulateDelay();
 
-    const deportesCount: Record<string, number> = {};
-    productosMock.forEach(p => {
-      if (p.deporte) {
-        deportesCount[p.deporte] = (deportesCount[p.deporte] || 0) + 1;
-      }
-    });
+    // Deportes mock con la misma estructura que la API real
+    const deportesMock = [
+      { id: 1, nombre: 'Básquet', imagen: '/stadium-deportes/assets/categorias/basquet.jpg', principal: true },
+      { id: 2, nombre: 'Fútbol', imagen: '/stadium-deportes/assets/categorias/futbol.jpg', principal: true },
+      { id: 3, nombre: 'Handball', imagen: '/stadium-deportes/assets/categorias/handball.jpg', principal: true },
+      { id: 4, nombre: 'Rugby', imagen: '/stadium-deportes/assets/categorias/rugby.jpg', principal: true },
+      { id: 5, nombre: 'Voley', imagen: '/stadium-deportes/assets/categorias/voley.jpg', principal: true },
+      { id: 6, nombre: 'Tenis', imagen: null, principal: false },
+      { id: 7, nombre: 'Hockey', imagen: null, principal: false },
+      { id: 8, nombre: 'Natación', imagen: null, principal: false },
+      { id: 9, nombre: 'Atletismo', imagen: null, principal: false },
+    ];
 
-    const data = Object.entries(deportesCount).map(([nombre, count]) => ({
-      nombre,
-      slug: nombre.toLowerCase().replace(/\s+/g, '-'),
-      productCount: count,
-    }));
-
-    return { data };
+    return { 
+      success: true,
+      total: deportesMock.length,
+      deportes: deportesMock 
+    };
   },
 
   /**

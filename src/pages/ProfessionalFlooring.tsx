@@ -6,26 +6,74 @@ import {
   X,
   Phone,
   Mail,
-  MessageCircle
+  MessageCircle,
+  Shield,
+  Sparkles,
+  Loader2
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
-import { 
-  flooringTypes, 
-  installationProcess, 
-  flooringBenefits, 
-  flooringGallery 
-} from '../data/flooringMock';
+import { usePisosDeportivos } from '../hooks/usePisosDeportivos';
+import { APP_CONFIG } from '../utils/constants';
+import type { 
+  Beneficio, 
+  TipoPiso, 
+  PasoInstalacion, 
+  ImagenGaleria 
+} from '../types/pisosDeportivos';
+
+// Componente de carga
+const PantallaCarga = () => (
+  <div className="min-h-screen bg-white flex items-center justify-center">
+    <div className="text-center">
+      <Loader2 className="w-12 h-12 text-primary-500 animate-spin mx-auto mb-4" />
+      <p className="text-secondary-900 text-lg">Cargando...</p>
+    </div>
+  </div>
+);
+
+// Componente de error
+const PantallaError = ({ mensaje }: { mensaje: string }) => (
+  <div className="min-h-screen bg-white flex items-center justify-center">
+    <div className="text-center max-w-md mx-auto px-4">
+      <Shield className="w-16 h-16 text-red-500 mx-auto mb-4" />
+      <h2 className="text-2xl font-bold text-secondary-900 mb-2">Error al cargar</h2>
+      <p className="text-gray-600 mb-6">{mensaje}</p>
+      <Button onClick={() => window.location.reload()}>
+        Reintentar
+      </Button>
+    </div>
+  </div>
+);
 
 export const ProfessionalFlooring = () => {
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('Todos');
 
-  const categories = ['Todos', ...Array.from(new Set(flooringGallery.map(item => item.category)))];
+  // Obtener datos de la API
+  const { data: datos, isLoading: cargando, error } = usePisosDeportivos();
+
+  // Datos de contacto desde constants
+  const contacto = APP_CONFIG.contact;
+
+  // Estados de carga y error
+  if (cargando) return <PantallaCarga />;
+  if (error) return <PantallaError mensaje="No se pudieron cargar los datos. Por favor, intenta nuevamente." />;
+  if (!datos) return <PantallaError mensaje="No hay datos disponibles." />;
+
+  // Datos desestructurados
+  const { 
+    hero, 
+    beneficios, 
+    tiposPisos, 
+    procesoInstalacion, 
+    galeria, 
+    categoriasGaleria 
+  } = datos;
   
   const filteredGallery = selectedCategory === 'Todos' 
-    ? flooringGallery 
-    : flooringGallery.filter(item => item.category === selectedCategory);
+    ? galeria 
+    : galeria.filter(item => item.categoria === selectedCategory);
 
   return (
     <div className="min-h-screen bg-white">
@@ -33,29 +81,28 @@ export const ProfessionalFlooring = () => {
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url(/stadium-deportes/assets/estadios/polideportivo-islas-malvinas.jpg)` }}
+          style={{ backgroundImage: `url(${hero.imagenFondo})` }}
         />
         <div className="absolute inset-0 bg-gradient-to-br from-primary-900/90 via-secondary-900/85 to-black/80" />
         
         <div className="relative z-10 container mx-auto px-4 md:px-6 lg:px-8 text-center text-white">
           <Badge className="mb-6 text-base px-6 py-3">
-            Líderes en Pisos Deportivos Profesionales
+            {hero.etiqueta}
           </Badge>
           
           <h1 className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold font-display mb-6 leading-tight">
-            Pisos Deportivos de
-            <span className="block text-primary-400">Clase Mundial</span>
+            {hero.titulo}
+            <span className="block text-primary-400">{hero.tituloDestacado}</span>
           </h1>
           
           <p className="text-xl md:text-2xl text-gray-200 max-w-3xl mx-auto mb-12 leading-relaxed">
-            Transformamos espacios deportivos con soluciones de piso certificadas internacionalmente, 
-            diseñadas para máximo rendimiento, seguridad y durabilidad.
+            {hero.descripcion}
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <a href="#tipos-pisos">
               <Button size="lg" className="px-8 py-4 text-lg">
-                Explorar Soluciones
+                {hero.botonPrincipal}
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
             </a>
@@ -65,7 +112,7 @@ export const ProfessionalFlooring = () => {
                 variant="outline" 
                 className="px-8 py-4 text-lg border-2 border-white text-white hover:bg-white hover:text-secondary-900"
               >
-                Solicitar Cotización
+                {hero.botonSecundario}
               </Button>
             </a>
           </div>
@@ -92,7 +139,7 @@ export const ProfessionalFlooring = () => {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {flooringBenefits.map((benefit, index) => (
+            {beneficios.map((beneficio: Beneficio, index: number) => (
               <div 
                 key={index}
                 className="bg-white p-8 rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-primary-500 group"
@@ -101,10 +148,10 @@ export const ProfessionalFlooring = () => {
                   <CheckCircle2 className="w-8 h-8 text-primary-500 group-hover:text-white transition-colors duration-300" />
                 </div>
                 <h3 className="text-2xl font-bold text-secondary-900 mb-4">
-                  {benefit.title}
+                  {beneficio.titulo}
                 </h3>
                 <p className="text-gray-600 leading-relaxed">
-                  {benefit.description}
+                  {beneficio.descripcion}
                 </p>
               </div>
             ))}
@@ -125,9 +172,9 @@ export const ProfessionalFlooring = () => {
           </div>
 
           <div className="space-y-16">
-            {flooringTypes.map((type, index) => (
+            {tiposPisos.map((tipo: TipoPiso, index: number) => (
               <div 
-                key={type.id}
+                key={tipo.id}
                 className={`grid lg:grid-cols-2 gap-8 lg:gap-12 items-center ${
                   index % 2 === 1 ? 'lg:flex-row-reverse' : ''
                 }`}
@@ -136,8 +183,8 @@ export const ProfessionalFlooring = () => {
                 <div className={`${index % 2 === 1 ? 'lg:order-2' : ''}`}>
                   <div className="relative aspect-[4/3] rounded-2xl overflow-hidden shadow-xl group">
                     <img
-                      src={type.image}
-                      alt={type.name}
+                      src={tipo.imagen}
+                      alt={tipo.nombre}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -146,12 +193,12 @@ export const ProfessionalFlooring = () => {
 
                 {/* Content */}
                 <div className={`${index % 2 === 1 ? 'lg:order-1' : ''}`}>
-                  <Badge className="mb-4">{type.tagline}</Badge>
+                  <Badge className="mb-4">{tipo.etiqueta}</Badge>
                   <h3 className="text-3xl md:text-4xl font-bold font-display text-secondary-900 mb-4">
-                    {type.name}
+                    {tipo.nombre}
                   </h3>
                   <p className="text-lg text-gray-700 mb-6 leading-relaxed">
-                    {type.description}
+                    {tipo.descripcion}
                   </p>
 
                   {/* Features */}
@@ -160,10 +207,10 @@ export const ProfessionalFlooring = () => {
                       Características Principales:
                     </h4>
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {type.features.slice(0, 4).map((feature, idx) => (
+                      {tipo.caracteristicas.slice(0, 4).map((caracteristica: string, idx: number) => (
                         <li key={idx} className="flex items-start gap-2 text-gray-600">
                           <CheckCircle2 className="w-5 h-5 text-primary-500 flex-shrink-0 mt-0.5" />
-                          <span className="text-sm">{feature}</span>
+                          <span className="text-sm">{caracteristica}</span>
                         </li>
                       ))}
                     </ul>
@@ -175,7 +222,7 @@ export const ProfessionalFlooring = () => {
                       Certificaciones:
                     </h4>
                     <div className="flex flex-wrap gap-2">
-                      {type.certifications.map((cert, idx) => (
+                      {tipo.certificaciones.map((cert: string, idx: number) => (
                         <span 
                           key={idx}
                           className="px-3 py-1 bg-primary-50 text-primary-700 text-sm font-medium rounded-full"
@@ -217,26 +264,26 @@ export const ProfessionalFlooring = () => {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {installationProcess.map((step) => (
+            {procesoInstalacion.map((paso: PasoInstalacion) => (
               <div 
-                key={step.number}
+                key={paso.numero}
                 className="relative bg-white/5 backdrop-blur-sm p-8 rounded-2xl border border-white/10 hover:bg-white/10 hover:border-primary-500 transition-all duration-300 group"
               >
                 {/* Step Number */}
                 <div className="absolute -top-4 -left-4 w-12 h-12 bg-primary-500 rounded-xl flex items-center justify-center text-2xl font-bold shadow-lg group-hover:scale-110 transition-transform duration-300">
-                  {step.number}
+                  {paso.numero}
                 </div>
 
                 <h3 className="text-2xl font-bold mb-3 mt-4">
-                  {step.title}
+                  {paso.titulo}
                 </h3>
                 
                 <p className="text-gray-300 mb-4 leading-relaxed">
-                  {step.description}
+                  {paso.descripcion}
                 </p>
 
                 <div className="inline-flex items-center gap-2 text-primary-400 text-sm font-semibold">
-                  <span>Duración: {step.duration}</span>
+                  <span>Duración: {paso.duracion}</span>
                 </div>
               </div>
             ))}
@@ -257,7 +304,7 @@ export const ProfessionalFlooring = () => {
 
             {/* Category Filter */}
             <div className="flex flex-wrap justify-center gap-3">
-              {categories.map((category) => (
+              {categoriasGaleria.map((category: string) => (
                 <button
                   key={category}
                   onClick={() => setSelectedCategory(category)}
@@ -275,7 +322,7 @@ export const ProfessionalFlooring = () => {
 
           {/* Gallery Grid */}
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {filteredGallery.map((item, index) => (
+            {filteredGallery.map((item: ImagenGaleria, index: number) => (
               <div
                 key={item.id}
                 className="group relative aspect-square rounded-xl overflow-hidden cursor-pointer bg-gray-200 hover:shadow-2xl transition-all duration-300"
@@ -287,8 +334,8 @@ export const ProfessionalFlooring = () => {
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                  <span className="text-primary-400 text-sm font-bold mb-1">{item.category}</span>
-                  <h3 className="text-white font-bold text-lg">{item.title}</h3>
+                  <span className="text-primary-400 text-sm font-bold mb-1">{item.categoria}</span>
+                  <h3 className="text-white font-bold text-lg">{item.titulo}</h3>
                 </div>
               </div>
             ))}
@@ -296,59 +343,96 @@ export const ProfessionalFlooring = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section id="contacto" className="py-20 md:py-28 bg-gradient-to-br from-primary-600 via-primary-700 to-secondary-800 text-white relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0" style={{
-            backgroundImage: 'radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 80%, white 1px, transparent 1px)',
-            backgroundSize: '50px 50px'
-          }} />
-        </div>
-
-        <div className="container mx-auto px-4 md:px-6 lg:px-8 relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold font-display mb-6">
-              ¿Listo para Transformar tu Espacio Deportivo?
-            </h2>
-            <p className="text-xl md:text-2xl text-gray-100 mb-12 leading-relaxed">
-              Contáctanos hoy y recibe una consulta gratuita con nuestro equipo de expertos
-            </p>
-
-            <div className="grid md:grid-cols-3 gap-6 mb-12">
-              <a 
-                href="tel:+54123456789"
-                className="bg-white/10 backdrop-blur-sm hover:bg-white/20 p-6 rounded-xl border border-white/20 hover:border-white/40 transition-all duration-300 group"
-              >
-                <Phone className="w-8 h-8 mx-auto mb-3 group-hover:scale-110 transition-transform" />
-                <h3 className="font-bold mb-1">Teléfono</h3>
-                <p className="text-sm text-gray-200">+54 123 456 789</p>
-              </a>
-
-              <a 
-                href="mailto:info@stadium.com"
-                className="bg-white/10 backdrop-blur-sm hover:bg-white/20 p-6 rounded-xl border border-white/20 hover:border-white/40 transition-all duration-300 group"
-              >
-                <Mail className="w-8 h-8 mx-auto mb-3 group-hover:scale-110 transition-transform" />
-                <h3 className="font-bold mb-1">Email</h3>
-                <p className="text-sm text-gray-200">info@stadium.com</p>
-              </a>
-
-              <a 
-                href="https://wa.me/54123456789"
-                className="bg-white/10 backdrop-blur-sm hover:bg-white/20 p-6 rounded-xl border border-white/20 hover:border-white/40 transition-all duration-300 group"
-              >
-                <MessageCircle className="w-8 h-8 mx-auto mb-3 group-hover:scale-110 transition-transform" />
-                <h3 className="font-bold mb-1">WhatsApp</h3>
-                <p className="text-sm text-gray-200">Chatear ahora</p>
-              </a>
+      {/* CTA Section - Mismo diseño que TablerosMarcadores */}
+      <section id="contacto" className="relative overflow-hidden">
+        <div className="grid lg:grid-cols-2">
+          <div className="relative h-64 lg:h-auto lg:min-h-[600px]">
+            <img 
+              src="/stadium-deportes/assets/estadios/polideportivo-islas-malvinas.jpg" 
+              alt="Instalación de pisos deportivos" 
+              className="w-full h-full object-cover" 
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-secondary-900/80 via-secondary-900/60 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-secondary-900/30 lg:to-secondary-900" />
+            <div className="absolute bottom-6 left-6 right-6 lg:right-auto lg:max-w-xs bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20">
+              <div className="flex items-center gap-4 text-white">
+                <div className="w-14 h-14 bg-primary-500 rounded-xl flex items-center justify-center">
+                  <Shield className="w-7 h-7" />
+                </div>
+                <div>
+                  <div className="text-2xl font-bold">15 Años</div>
+                  <div className="text-sm text-gray-300">Garantía estructural</div>
+                </div>
+              </div>
             </div>
+          </div>
 
-            <Link to="/contacto">
-              <Button size="lg" className="bg-white text-primary-700 hover:bg-gray-100 px-12 py-4 text-lg shadow-xl">
-                Solicitar Cotización Gratuita
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-            </Link>
+          <div className="bg-secondary-900 py-16 px-6 lg:py-24 lg:px-16">
+            <div className="max-w-lg mx-auto lg:mx-0">
+              <span className="inline-flex items-center gap-2 px-4 py-2 bg-primary-500/20 border border-primary-500/30 rounded-full text-primary-400 text-sm font-semibold mb-6">
+                <Sparkles className="w-4 h-4" />
+                Cotización Sin Compromiso
+              </span>
+              
+              <h2 className="text-4xl md:text-5xl font-bold font-display text-white mb-6">
+                ¿Listo para Transformar
+                <span className="text-primary-400"> tu Espacio?</span>
+              </h2>
+              
+              <p className="text-lg text-gray-300 mb-10 leading-relaxed">
+                Nuestro equipo de expertos está listo para ayudarte a encontrar la solución perfecta para tu instalación deportiva.
+              </p>
+
+              <div className="space-y-4 mb-10">
+                <a 
+                  href={`tel:${contacto.phone}`} 
+                  className="flex items-center gap-4 p-4 bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 hover:border-primary-500/50 transition-all duration-300 group"
+                >
+                  <div className="w-12 h-12 bg-primary-500/20 rounded-xl flex items-center justify-center group-hover:bg-primary-500 transition-colors">
+                    <Phone className="w-5 h-5 text-primary-400 group-hover:text-white transition-colors" />
+                  </div>
+                  <div className="text-white">
+                    <div className="text-sm text-gray-400">Llámanos</div>
+                    <div className="font-semibold">{contacto.phone}</div>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-gray-500 ml-auto group-hover:text-primary-400 group-hover:translate-x-1 transition-all" />
+                </a>
+
+                <a 
+                  href={`mailto:${contacto.email}`} 
+                  className="flex items-center gap-4 p-4 bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 hover:border-primary-500/50 transition-all duration-300 group"
+                >
+                  <div className="w-12 h-12 bg-primary-500/20 rounded-xl flex items-center justify-center group-hover:bg-primary-500 transition-colors">
+                    <Mail className="w-5 h-5 text-primary-400 group-hover:text-white transition-colors" />
+                  </div>
+                  <div className="text-white">
+                    <div className="text-sm text-gray-400">Escríbenos</div>
+                    <div className="font-semibold">{contacto.email}</div>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-gray-500 ml-auto group-hover:text-primary-400 group-hover:translate-x-1 transition-all" />
+                </a>
+
+                <a 
+                  href={`https://wa.me/${contacto.whatsapp.replace(/[^0-9]/g, '')}`} 
+                  className="flex items-center gap-4 p-4 bg-gradient-to-r from-green-600/20 to-green-500/10 hover:from-green-600/30 hover:to-green-500/20 rounded-xl border border-green-500/30 hover:border-green-500/50 transition-all duration-300 group"
+                >
+                  <div className="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center group-hover:bg-green-500 transition-colors">
+                    <MessageCircle className="w-5 h-5 text-green-400 group-hover:text-white transition-colors" />
+                  </div>
+                  <div className="text-white">
+                    <div className="text-sm text-green-400">Respuesta Inmediata</div>
+                    <div className="font-semibold">WhatsApp Directo</div>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-gray-500 ml-auto group-hover:text-green-400 group-hover:translate-x-1 transition-all" />
+                </a>
+              </div>
+
+              <Link to="/contacto" className="block">
+                <Button size="lg" className="w-full bg-primary-500 hover:bg-primary-600 text-white py-4 text-lg shadow-xl shadow-primary-500/20">
+                  Solicitar Cotización Personalizada
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -373,8 +457,8 @@ export const ProfessionalFlooring = () => {
               className="w-full h-auto rounded-lg"
             />
             <div className="text-white text-center mt-6">
-              <span className="text-primary-400 font-bold">{filteredGallery[selectedImage].category}</span>
-              <h3 className="text-2xl font-bold mt-2">{filteredGallery[selectedImage].title}</h3>
+              <span className="text-primary-400 font-bold">{filteredGallery[selectedImage].categoria}</span>
+              <h3 className="text-2xl font-bold mt-2">{filteredGallery[selectedImage].titulo}</h3>
             </div>
           </div>
 

@@ -11,6 +11,40 @@ export const formatPrice = (price: number, currency: string = 'ARS'): string => 
 };
 
 /**
+ * Obtiene la URL base del backend para imágenes y recursos
+ */
+export const getBackendBaseUrl = (): string => {
+  const apiUrl = import.meta.env.VITE_BACKEND_API_URL || 'http://localhost:3001/api/v1';
+  // Remover /api/v1 para obtener la URL base del servidor
+  return apiUrl.replace(/\/api\/v\d+\/?$/, '');
+};
+
+/**
+ * Construye la URL completa para una imagen del backend
+ * @param imagePath - Ruta relativa de la imagen (ej: /uploads/deportes/imagen.png)
+ * @returns URL completa de la imagen
+ */
+export const getBackendImageUrl = (imagePath: string | null): string | null => {
+  if (!imagePath) return null;
+  
+  // Si ya es una URL completa, retornarla tal cual
+  if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+    return imagePath;
+  }
+  
+  // Si es una ruta local del proyecto (ej: /stadium-deportes/assets/...)
+  if (imagePath.startsWith('/stadium-deportes/')) {
+    return imagePath;
+  }
+  
+  // Construir URL completa del backend
+  const baseUrl = getBackendBaseUrl();
+  // Asegurar que la ruta comience con /
+  const path = imagePath.startsWith('/') ? imagePath : `/${imagePath}`;
+  return `${baseUrl}${path}`;
+};
+
+/**
  * Formatea un número grande con separadores de miles
  */
 export const formatNumber = (num: number): string => {

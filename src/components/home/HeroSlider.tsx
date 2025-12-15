@@ -1,225 +1,217 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react';
-import { Button } from '../ui/Button';
+import { ChevronRight, ArrowRight } from 'lucide-react';
 
 // Importaciones de GSAP
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 
-// --- No se han realizado cambios en la interfaz ni en los datos de los slides ---
 interface HeroSlide {
   id: number;
   title: string;
-  subtitle: string;
+  subtitle?: string;
   description: string;
   ctaText: string;
   ctaLink: string;
   backgroundImage: string;
-  textColor?: string;
-  secondaryCtaText?: string;
-  secondaryCtaLink?: string;
 }
 
 const HERO_SLIDES: HeroSlide[] = [
   {
     id: 1,
     title: "Equipamiento Profesional",
-    subtitle: "Para Verdaderos Campeones",
-    description: "Descubre nuestra colección completa de equipamiento de básquet profesional. Desde pelotas oficiales hasta uniformes de alta calidad.",
-    ctaText: "Ver Productos",
+    subtitle: "Nueva Colección",
+    description: "Todo lo que necesitás para competir al más alto nivel",
+    ctaText: "Explorar",
     ctaLink: "/productos",
-    backgroundImage: "/stadium-deportes/assets/juego-estrellas2.jpg",
-    textColor: "text-white",
-    secondaryCtaText: "Equipamiento Pro",
-    secondaryCtaLink: "/equipamiento-profesional"
+    backgroundImage: "/stadium-deportes/assets/juego-estrellas2.jpg"
   },
   {
     id: 2,
-    title: "Pisos Deportivos Certificados",
-    subtitle: "Calidad FIBA Internacional",
-    description: "Instalamos pisos deportivos con certificación FIBA Level 1 y 2. La superficie perfecta para tu cancha profesional.",
-    ctaText: "Conocé más",
+    title: "Pisos Deportivos",
+    subtitle: "Certificación FIBA",
+    description: "Superficies profesionales para tu cancha",
+    ctaText: "Ver más",
     ctaLink: "/pisos-deportivos",
-    backgroundImage: "/stadium-deportes/assets/cancha_parquet.jpg",
-    textColor: "text-white",
-    secondaryCtaText: "Solicitar Asesoría",
-    secondaryCtaLink: "/contacto"
+    backgroundImage: "/stadium-deportes/assets/cancha_parquet.jpg"
   },
   {
     id: 3,
     title: "Ofertas Especiales",
-    subtitle: "Hasta 40% de Descuento",
-    description: "Aprovecha nuestras ofertas especiales en productos seleccionados. Calidad premium al mejor precio del mercado.",
-    ctaText: "Ver Ofertas",
+    subtitle: "Hasta 40% OFF",
+    description: "Los mejores precios en productos seleccionados",
+    ctaText: "Comprar",
     ctaLink: "/productos?oferta=true",
-    backgroundImage: "/stadium-deportes/assets/juego-estrellas1.jpg",
-    textColor: "text-white",
-    secondaryCtaText: "Ver Todos",
-    secondaryCtaLink: "/productos"
+    backgroundImage: "/stadium-deportes/assets/juego-estrellas1.jpg"
   }
 ];
 
-// GSAP necesita registrar el plugin para funcionar correctamente en un entorno de bundler como Vite o Webpack
 gsap.registerPlugin(useGSAP);
 
 export const HeroSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const sliderContainer = useRef<HTMLDivElement>(null);
+  const autoPlayRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Referencia al contenedor principal para el contexto de GSAP
-  const sliderContainer = useRef(null);
-
-  // Hook `useGSAP` para manejar las animaciones y su limpieza automáticamente.
-  // Se ejecuta cada vez que `currentSlide` cambia.
+  // Animación de entrada del contenido
   useGSAP(() => {
-    // 1. Animación del contenido de texto y botones
-    const tl = gsap.timeline();
-    tl.fromTo('.slide-content-subtitle', 
-      { opacity: 0, y: 20 }, 
-      { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }
-    );
-    tl.fromTo('.slide-content-title', 
-      { opacity: 0, y: 30 }, 
-      { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 
-      "-=0.3" // Solapa la animación anterior
-    );
-    tl.fromTo('.slide-content-description', 
-      { opacity: 0, y: 20 }, 
-      { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 
-      "-=0.4"
-    );
-    tl.fromTo('.slide-content-cta', 
-      { opacity: 0, y: 20 }, 
-      { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, ease: 'power2.out' }, 
-      "-=0.3"
-    );
-
-    // 2. Animación del fondo (Efecto Ken Burns)
-    gsap.fromTo('.slide-background', 
-      { scale: 1.15 }, 
-      { scale: 1, duration: 1.2, ease: 'cubic.out' }
-    );
+    if (isTransitioning || !sliderContainer.current) return;
     
-  }, { scope: sliderContainer, dependencies: [currentSlide] });
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline();
+      
+      // Reset
+      gsap.set(['.hero-subtitle', '.hero-title', '.hero-desc', '.hero-cta'], {
+        opacity: 0,
+        y: 30
+      });
+      
+      // Imagen de fondo
+      tl.fromTo('.hero-bg',
+        { scale: 1.1, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.8, ease: 'power2.out' },
+        0
+      );
+      
+      // Contenido con stagger
+      tl.to('.hero-subtitle', {
+        opacity: 1, y: 0, duration: 0.5, ease: 'power3.out'
+      }, 0.3)
+      .to('.hero-title', {
+        opacity: 1, y: 0, duration: 0.6, ease: 'power3.out'
+      }, 0.4)
+      .to('.hero-desc', {
+        opacity: 1, y: 0, duration: 0.5, ease: 'power2.out'
+      }, 0.55)
+      .to('.hero-cta', {
+        opacity: 1, y: 0, duration: 0.4, ease: 'back.out(1.2)'
+      }, 0.65);
 
-  // --- Lógica de control sin cambios, solo se elimina el reinicio manual de la animación ---
+    }, sliderContainer);
+
+    return () => ctx.revert();
+  }, { dependencies: [currentSlide, isTransitioning] });
+
+  // Auto-play
   useEffect(() => {
-    if (!isAutoPlaying) return;
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, [isAutoPlaying]);
+    autoPlayRef.current = setInterval(() => {
+      handleSlideChange((currentSlide + 1) % HERO_SLIDES.length);
+    }, 5000);
+    
+    return () => {
+      if (autoPlayRef.current) clearInterval(autoPlayRef.current);
+    };
+  }, [currentSlide]);
 
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    setIsAutoPlaying(false);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-    setIsAutoPlaying(false);
+  const handleSlideChange = (newIndex: number) => {
+    if (isTransitioning || newIndex === currentSlide) return;
+    setIsTransitioning(true);
+    
+    gsap.to(['.hero-subtitle', '.hero-title', '.hero-desc', '.hero-cta'], {
+      opacity: 0,
+      y: -20,
+      duration: 0.25,
+      stagger: 0.02,
+      ease: 'power2.in',
+      onComplete: () => {
+        setCurrentSlide(newIndex);
+        setTimeout(() => setIsTransitioning(false), 50);
+      }
+    });
   };
 
   const goToSlide = (index: number) => {
-    setCurrentSlide(index);
-    setIsAutoPlaying(false);
-  };
-
-  const toggleAutoPlay = () => {
-    setIsAutoPlaying(!isAutoPlaying);
+    if (autoPlayRef.current) clearInterval(autoPlayRef.current);
+    handleSlideChange(index);
   };
 
   const activeSlide = HERO_SLIDES[currentSlide];
 
   return (
-    <section ref={sliderContainer} className="relative h-[80vh] overflow-hidden">
-      {/* Contenedor de Slides: Se simplifica para mostrar solo el slide activo.
-          GSAP se encarga de la animación de los elementos internos en cada cambio. */}
-      <div className="relative h-full">
-        <div key={activeSlide.id} className="absolute inset-0">
-          {/* Imagen de Fondo con una clase para ser animada por GSAP */}
-          <div
-            className="slide-background absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: `url(${activeSlide.backgroundImage})` }}
-          />
+    <section 
+      ref={sliderContainer} 
+      className="relative h-[60vh] min-h-[400px] md:h-[85vh] md:min-h-[600px] overflow-hidden bg-black"
+    >
+      {/* Imagen de fondo */}
+      <div className="absolute inset-0">
+        <div
+          className="hero-bg absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url(${activeSlide.backgroundImage})` }}
+        />
+        {/* Overlay oscuro con gradiente */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/30" />
+      </div>
+
+      {/* Contenido principal - Posicionado abajo */}
+      <div className="relative z-10 h-full flex flex-col justify-end pb-16 sm:pb-20 md:pb-24">
+        <div className="container mx-auto px-5 sm:px-6 lg:px-8">
           
-          <div className="absolute inset-0 bg-black bg-opacity-40" />
-          
-          {/* Contenido */}
-          <div className="relative z-20 h-full md:px-20 flex items-center">
-            <div className="container mx-auto px-4">
-              <div className="max-w-3xl">
-                <div className={`space-y-6 ${activeSlide.textColor || 'text-white'}`}>
-                  {/* Se añaden clases específicas para que GSAP pueda seleccionarlas */}
-                  <div className="inline-block overflow-hidden">
-                    <span className="slide-content-subtitle bg-primary-500 text-white px-4 py-2 rounded-full text-sm font-semibold uppercase tracking-wide inline-block">
-                      {activeSlide.subtitle}
-                    </span>
-                  </div>
-                  
-                  <div className="overflow-hidden">
-                    <h1 className="slide-content-title font-display text-4xl md:text-6xl lg:text-7xl font-bold leading-tight uppercase">
-                      {activeSlide.title}
-                    </h1>
-                  </div>
-                  
-                  <p className="slide-content-description text-lg md:text-xl leading-relaxed max-w-2xl opacity-90">
-                    {activeSlide.description}
-                  </p>
-                  
-                  <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                    <Link to={activeSlide.ctaLink} className="slide-content-cta">
-                      <Button size="sm" className="bg-primary-500 border-primary-500 hover:bg-primary-600 text-white px-8 py-4 text-lg font-semibold">
-                        {activeSlide.ctaText}
-                      </Button>
-                    </Link>
-                    {activeSlide.secondaryCtaText && activeSlide.secondaryCtaLink && (
-                      <Link to={activeSlide.secondaryCtaLink} className="slide-content-cta">
-                        <Button variant="outline" size="sm" className="border-white text-white hover:bg-white hover:text-secondary-900 px-8 py-4 text-lg font-semibold">
-                          {activeSlide.secondaryCtaText}
-                        </Button>
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
+          {/* Subtitle badge */}
+          <div className="hero-subtitle mb-3 md:mb-4">
+            <span className="inline-block px-3 py-1.5 text-xs sm:text-sm font-bold uppercase tracking-widest rounded-full bg-primary-500 text-white">
+              {activeSlide.subtitle}
+            </span>
+          </div>
+
+          {/* Título principal */}
+          <h1 className="hero-title text-white text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-display font-black uppercase leading-[0.95] tracking-tight mb-3 md:mb-4 max-w-3xl">
+            {activeSlide.title}
+          </h1>
+
+          {/* Descripción corta */}
+          <p className="hero-desc text-white/80 text-sm sm:text-base md:text-lg max-w-md mb-5 md:mb-6 leading-relaxed">
+            {activeSlide.description}
+          </p>
+
+          {/* CTA Button */}
+          <Link 
+            to={activeSlide.ctaLink} 
+            className="hero-cta inline-flex items-center gap-2 group"
+          >
+            <span className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base font-bold text-white rounded-full bg-primary-500 hover:bg-primary-600 transition-all duration-300 group-hover:gap-3 group-hover:pr-5 shadow-lg shadow-primary-500/30">
+              {activeSlide.ctaText}
+              <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+            </span>
+          </Link>
+
+          {/* Indicadores de slide - Integrados en el contenido */}
+          <div className="flex items-center gap-2 mt-8 md:mt-10">
+            {HERO_SLIDES.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => goToSlide(index)}
+                className={`relative h-1 rounded-full transition-all duration-300 ${
+                  index === currentSlide ? 'w-8 sm:w-10' : 'w-4 sm:w-5'
+                }`}
+                aria-label={`Ir al slide ${index + 1}`}
+              >
+                <span className="absolute inset-0 bg-white/30 rounded-full" />
+                {index === currentSlide && (
+                  <span className="absolute inset-0 rounded-full origin-left animate-progress-bar bg-primary-500" />
+                )}
+              </button>
+            ))}
+            <span className="ml-3 text-white/50 text-xs font-mono">
+              {String(currentSlide + 1).padStart(2, '0')}/{String(HERO_SLIDES.length).padStart(2, '0')}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* --- No se realizan cambios en los controles de navegación --- */}
-      <div className="absolute inset-y-0 left-4 flex items-center z-30">
-        <button onClick={prevSlide} className="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white p-3 rounded-full transition-all duration-300 group" aria-label="Slide anterior">
-          <ChevronLeft size={24} className="group-hover:scale-110 transition-transform" />
-        </button>
-      </div>
+      {/* Flecha de navegación derecha - Solo desktop */}
+      <button 
+        onClick={() => goToSlide((currentSlide + 1) % HERO_SLIDES.length)}
+        className="hidden md:flex absolute right-6 lg:right-10 top-1/2 -translate-y-1/2 z-20 w-12 h-12 items-center justify-center rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white hover:text-black transition-all duration-300 group"
+        aria-label="Siguiente slide"
+      >
+        <ChevronRight size={24} className="group-hover:scale-110 transition-transform" />
+      </button>
 
-      <div className="absolute inset-y-0 right-4 flex items-center z-30">
-        <button onClick={nextSlide} className="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white p-3 rounded-full transition-all duration-300 group" aria-label="Slide siguiente">
-          <ChevronRight size={24} className="group-hover:scale-110 transition-transform" />
-        </button>
-      </div>
-
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-30 flex items-center space-x-6">
-        <button onClick={toggleAutoPlay} className="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white p-2 rounded-full transition-all duration-300" aria-label={isAutoPlaying ? "Pausar" : "Reanudar"}>
-          {isAutoPlaying ? <Pause size={16} /> : <Play size={16} />}
-        </button>
-
-        <div className="flex space-x-3">
-          {HERO_SLIDES.map((_, index) => (
-            <button key={index} onClick={() => goToSlide(index)} className={`transition-all duration-300 ${index === currentSlide ? 'w-8 h-3 bg-white rounded-full' : 'w-3 h-3 bg-white/50 rounded-full hover:bg-white/70'}`} aria-label={`Ir al slide ${index + 1}`} />
-          ))}
-        </div>
-      </div>
-      
-      {/* Indicador de scroll (sin cambios) */}
-       <div className="absolute bottom-8 right-8 z-30">
-        <div className="flex flex-col items-center text-white/70 space-y-2">
-          <span className="text-sm font-medium">Scroll</span>
-          <div className="w-px h-8 bg-white/30 animate-pulse" />
+      {/* Indicador de scroll - Sutil en móvil */}
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center md:hidden">
+        <div className="w-5 h-8 rounded-full border border-white/30 flex items-start justify-center p-1">
+          <div className="w-1 h-1.5 bg-white/60 rounded-full animate-scroll-down" />
         </div>
       </div>
     </section>

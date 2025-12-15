@@ -7,20 +7,33 @@ import {
   User, 
   Ruler, 
   Clock,
-  Tag,
   CheckCircle2,
-  X
+  X,
+  Loader2
 } from 'lucide-react';
-import { projectsMock } from '../data/projectsMock';
+import { useProjectDetail } from '../hooks/useProjects';
 import { Button } from '../components/ui/Button';
 
 export const ProjectDetail = () => {
   const { slug } = useParams<{ slug: string }>();
-  const project = projectsMock.find(p => p.slug === slug);
+  const { data: project, isLoading, isError } = useProjectDetail(slug || '');
   
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
 
-  if (!project) {
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 animate-spin text-primary-500 mx-auto mb-4" />
+          <p className="text-gray-500">Cargando proyecto...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error or not found state
+  if (isError || !project) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -121,13 +134,15 @@ export const ProjectDetail = () => {
               </div>
             </div>
             
-            <div className="flex items-center gap-2">
-              <Tag className="w-4 h-4 text-primary-500 flex-shrink-0" />
-              <div>
-                <p className="text-gray-500 text-xs">Deportes</p>
-                <p className="font-semibold text-secondary-900">{project.categories.length}</p>
+            {project.categories.length > 0 && (
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-primary-500 flex-shrink-0" />
+                <div>
+                  <p className="text-gray-500 text-xs">Deportes</p>
+                  <p className="font-semibold text-secondary-900">{project.categories.length}</p>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </section>

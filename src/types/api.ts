@@ -219,14 +219,16 @@ export interface SearchSuggestionsResponse {
 // ============================================
 
 export interface DeporteInfo {
+  id: number;
   nombre: string;
-  slug: string;
-  productCount: number;
-  imagen?: string;
+  imagen: string | null;
+  principal: boolean;
 }
 
 export interface DeportesListResponse {
-  data: DeporteInfo[];
+  success: boolean;
+  total: number;
+  deportes: DeporteInfo[];
 }
 
 // ============================================

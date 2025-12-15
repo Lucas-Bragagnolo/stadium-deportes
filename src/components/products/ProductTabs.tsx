@@ -138,6 +138,20 @@ export const ProductTabs = ({ product, className = '' }: ProductTabsProps) => {
         );
 
       case 'dimensions':
+        // Verificar si hay dimensiones disponibles
+        if (!product.dimensiones) {
+          return (
+            <div className="space-y-3">
+              <h3 className="text-base font-semibold text-secondary-900">
+                Dimensiones y peso
+              </h3>
+              <p className="text-secondary-600 text-sm">
+                No hay información de dimensiones disponible para este producto.
+              </p>
+            </div>
+          );
+        }
+
         return (
           <div className="space-y-3">
             <h3 className="text-base font-semibold text-secondary-900">
@@ -149,24 +163,30 @@ export const ProductTabs = ({ product, className = '' }: ProductTabsProps) => {
               <div className="space-y-3">
                 <h4 className="font-medium text-secondary-800 text-sm">Dimensiones</h4>
                 <div className="space-y-2">
-                  <div className="flex justify-between items-center p-2.5 bg-secondary-50 rounded-lg">
-                    <span className="text-secondary-700 text-sm">Alto:</span>
-                    <span className="font-medium text-secondary-900 text-sm">
-                      {product.dimensiones.alto} cm
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center p-2.5 bg-secondary-50 rounded-lg">
-                    <span className="text-secondary-700 text-sm">Ancho:</span>
-                    <span className="font-medium text-secondary-900 text-sm">
-                      {product.dimensiones.ancho} cm
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center p-2.5 bg-secondary-50 rounded-lg">
-                    <span className="text-secondary-700 text-sm">Profundidad:</span>
-                    <span className="font-medium text-secondary-900 text-sm">
-                      {product.dimensiones.profundidad} cm
-                    </span>
-                  </div>
+                  {product.dimensiones.alto != null && (
+                    <div className="flex justify-between items-center p-2.5 bg-secondary-50 rounded-lg">
+                      <span className="text-secondary-700 text-sm">Alto:</span>
+                      <span className="font-medium text-secondary-900 text-sm">
+                        {product.dimensiones.alto} cm
+                      </span>
+                    </div>
+                  )}
+                  {product.dimensiones.ancho != null && (
+                    <div className="flex justify-between items-center p-2.5 bg-secondary-50 rounded-lg">
+                      <span className="text-secondary-700 text-sm">Ancho:</span>
+                      <span className="font-medium text-secondary-900 text-sm">
+                        {product.dimensiones.ancho} cm
+                      </span>
+                    </div>
+                  )}
+                  {product.dimensiones.profundidad != null && (
+                    <div className="flex justify-between items-center p-2.5 bg-secondary-50 rounded-lg">
+                      <span className="text-secondary-700 text-sm">Profundidad:</span>
+                      <span className="font-medium text-secondary-900 text-sm">
+                        {product.dimensiones.profundidad} cm
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -174,22 +194,26 @@ export const ProductTabs = ({ product, className = '' }: ProductTabsProps) => {
               <div className="space-y-3">
                 <h4 className="font-medium text-secondary-800 text-sm">Peso y volumen</h4>
                 <div className="space-y-2">
-                  <div className="flex justify-between items-center p-2.5 bg-secondary-50 rounded-lg">
-                    <span className="text-secondary-700 text-sm">Peso:</span>
-                    <span className="font-medium text-secondary-900 text-sm">
-                      {product.dimensiones.peso} kg
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center p-2.5 bg-secondary-50 rounded-lg">
-                    <span className="text-secondary-700 text-sm">Volumen:</span>
-                    <span className="font-medium text-secondary-900 text-sm">
-                      {(
-                        (product.dimensiones.alto * 
-                         product.dimensiones.ancho * 
-                         product.dimensiones.profundidad) / 1000
-                      ).toFixed(2)} L
-                    </span>
-                  </div>
+                  {product.dimensiones.peso != null && (
+                    <div className="flex justify-between items-center p-2.5 bg-secondary-50 rounded-lg">
+                      <span className="text-secondary-700 text-sm">Peso:</span>
+                      <span className="font-medium text-secondary-900 text-sm">
+                        {product.dimensiones.peso} kg
+                      </span>
+                    </div>
+                  )}
+                  {product.dimensiones.alto != null && product.dimensiones.ancho != null && product.dimensiones.profundidad != null && (
+                    <div className="flex justify-between items-center p-2.5 bg-secondary-50 rounded-lg">
+                      <span className="text-secondary-700 text-sm">Volumen:</span>
+                      <span className="font-medium text-secondary-900 text-sm">
+                        {(
+                          (product.dimensiones.alto * 
+                           product.dimensiones.ancho * 
+                           product.dimensiones.profundidad) / 1000
+                        ).toFixed(2)} L
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

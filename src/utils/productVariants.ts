@@ -15,6 +15,8 @@ export interface ProductoAplanado extends Omit<Producto, 'id'> {
   varianteId?: string;
   /** Nombre de la variante para mostrar en el título */
   nombreVariante?: string;
+  /** Precio base del producto padre (para calcular descuentos) */
+  precioBaseProductoPadre: number;
 }
 
 /**
@@ -68,6 +70,7 @@ export function flattenProductsWithVariants(productos: Producto[]): ProductoApla
           precioDeDescuento,
           stock,
           sku: variante.sku,
+          precioBaseProductoPadre: producto.precio, // Guardar precio base para calcular descuentos
         };
 
         productosAplanados.push(productoAplanado);
@@ -78,6 +81,7 @@ export function flattenProductsWithVariants(productos: Producto[]): ProductoApla
         ...producto,
         id: producto.id.toString(),
         productoId: producto.id,
+        precioBaseProductoPadre: producto.precio, // El mismo precio base
       };
 
       productosAplanados.push(productoAplanado);

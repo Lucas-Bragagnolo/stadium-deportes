@@ -1,8 +1,11 @@
 // Datos del equipamiento profesional
 export interface EquipamientoProfesional {
-  id: string;
+  id: number | string;
   nombre: string;
-  categoria: 'jirafas' | 'tableros-marcadores';
+  categoria_id?: number;
+  categoria: string; // Nombre de la categoría (ej: 'Jirafas', 'Tableros y Marcadores')
+  deporte_id?: number;
+  deporte?: string; // Nombre del deporte (ej: 'Básquet', 'Voley')
   descripcion: string;
   especificaciones: {
     etiqueta: string;
@@ -22,7 +25,8 @@ export const EQUIPAMIENTO_PROFESIONAL: EquipamientoProfesional[] = [
   {
     id: 'jirafa-spalding-pro',
     nombre: 'Jirafa Spalding Professional',
-    categoria: 'jirafas',
+    categoria: 'Jirafas',
+    deporte: 'Basquet',
     descripcion: 'Jirafa profesional Spalding con sistema de ajuste hidráulico, ideal para canchas oficiales y entrenamientos de alto nivel.',
     especificaciones: [
       { etiqueta: 'Altura regulable', valor: '2.60m - 3.05m' },
@@ -53,7 +57,8 @@ export const EQUIPAMIENTO_PROFESIONAL: EquipamientoProfesional[] = [
   {
     id: 'jirafa-wilson-elite',
     nombre: 'Jirafa Wilson Elite Series',
-    categoria: 'jirafas',
+    categoria: 'Jirafas',
+    deporte: 'Basquet',
     descripcion: 'Jirafa Wilson para entrenamientos intensivos, con sistema de ajuste manual y construcción robusta.',
     especificaciones: [
       { etiqueta: 'Altura regulable', valor: '2.30m - 3.05m' },
@@ -86,7 +91,8 @@ export const EQUIPAMIENTO_PROFESIONAL: EquipamientoProfesional[] = [
   {
     id: 'marcador-led-profesional',
     nombre: 'Tablero Marcador LED Profesional',
-    categoria: 'tableros-marcadores',
+    categoria: 'Tableros y Marcadores',
+    deporte: 'Basquet', // También compatible con otros deportes
     descripcion: 'Tablero marcador LED de última generación para torneos oficiales, con control remoto y múltiples funciones.',
     especificaciones: [
       { etiqueta: 'Pantalla', valor: 'LED Full Color' },
@@ -117,7 +123,8 @@ export const EQUIPAMIENTO_PROFESIONAL: EquipamientoProfesional[] = [
   {
     id: 'marcador-digital-basico',
     nombre: 'Marcador Digital Básico',
-    categoria: 'tableros-marcadores',
+    categoria: 'Tableros y Marcadores',
+    deporte: 'Basquet', // También compatible con otros deportes
     descripcion: 'Marcador digital económico para clubes y escuelas, con funciones esenciales y fácil operación.',
     especificaciones: [
       { etiqueta: 'Pantalla', valor: 'LCD 7 segmentos' },

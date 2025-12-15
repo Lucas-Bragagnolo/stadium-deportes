@@ -13,6 +13,7 @@ const Home = lazy(() => import('./pages/Home').then(m => ({ default: m.Home })))
 const ProfessionalEquipmentPage = lazy(() => import('./pages/ProfessionalEquipmentPage').then(m => ({ default: m.ProfessionalEquipmentPage })));
 const ProfessionalEquipmentDetailPage = lazy(() => import('./pages/ProfessionalEquipmentDetailPage').then(m => ({ default: m.ProfessionalEquipmentDetailPage })));
 const ProfessionalFlooring = lazy(() => import('./pages/ProfessionalFlooring').then(m => ({ default: m.ProfessionalFlooring })));
+const TablerosMarcadores = lazy(() => import('./pages/TablerosMarcadores').then(m => ({ default: m.TablerosMarcadores })));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail').then(m => ({ default: m.ProjectDetail })));
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage').then(m => ({ default: m.ProductDetailPage })));
 const Tienda = lazy(() => import('./pages/Tienda').then(m => ({ default: m.Tienda })));
@@ -21,6 +22,7 @@ const Checkout = lazy(() => import('./pages/Checkout').then(m => ({ default: m.C
 const ConfirmacionPedido = lazy(() => import('./pages/ConfirmacionPedido').then(m => ({ default: m.ConfirmacionPedido })));
 const Servicios = lazy(() => import('./pages/Servicios').then(m => ({ default: m.Servicios })));
 const Novedades = lazy(() => import('./pages/Novedades').then(m => ({ default: m.Novedades })));
+const NovedadDetalle = lazy(() => import('./pages/NovedadDetalle').then(m => ({ default: m.NovedadDetalle })));
 
 
 function App() {
@@ -48,9 +50,11 @@ function App() {
                       <Route path="/equipamiento-profesional" element={<ProfessionalEquipmentPage />} />
                       <Route path="/equipamiento-profesional/:id" element={<ProfessionalEquipmentDetailPage />} />
                       <Route path="/pisos-deportivos" element={<ProfessionalFlooring />} />
+                      <Route path="/tableros-marcadores" element={<TablerosMarcadores />} />
                       <Route path="/proyecto/:slug" element={<ProjectDetail />} />
                       <Route path="/servicios" element={<Servicios />} />
                       <Route path="/novedades" element={<Novedades />} />
+                      <Route path="/novedades/:slug" element={<NovedadDetalle />} />
                       <Route path="/nosotros" element={<div className="p-8">Página en construcción</div>} />
                       <Route path="/contacto" element={<div className="p-8">Página en construcción</div>} />
                       <Route path="/productos" element={<Tienda />} />

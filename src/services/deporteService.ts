@@ -4,12 +4,11 @@
  */
 
 import { apiClient } from './apiClient';
-import type { DeportesListResponse, DeporteInfo } from '../types/api';
+import type { DeportesListResponse } from '../types/api';
 
 // Endpoints de la API
 const ENDPOINTS = {
-  deportes: '/deportes',
-  deporteDetail: (slug: string) => `/deportes/${slug}`,
+  deportes: '/deportes/lista.php',
 };
 
 /**
@@ -21,17 +20,6 @@ export const deporteService = {
    */
   async getDeportes(): Promise<DeportesListResponse> {
     return apiClient.get<DeportesListResponse>(ENDPOINTS.deportes);
-  },
-
-  /**
-   * Obtener deportes con conteo de productos
-   */
-  async getDeportesWithCount(): Promise<DeporteInfo[]> {
-    const response = await apiClient.get<DeportesListResponse>(
-      ENDPOINTS.deportes,
-      { withCount: true }
-    );
-    return response.data;
   },
 };
 

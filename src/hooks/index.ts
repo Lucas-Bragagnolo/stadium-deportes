@@ -50,7 +50,6 @@ export {
 // Hooks de deportes
 export {
   useDeportes,
-  useDeportesWithCount,
 } from './useDeportes';
 
 // Hooks de equipamiento profesional
@@ -66,7 +65,46 @@ export {
   useProfessionalEquipmentFilters,
 } from './useProfessionalEquipmentFilters';
 
+// Hooks de proyectos
+export {
+  useProjects,
+  useProjectsTransformed,
+  useProject,
+  useProjectDetail as useProjectDetailHook,
+  useFeaturedProjects,
+  useProjectSummaries,
+  projectKeys,
+} from './useProjects';
+
 // Hooks existentes
 export { useProductVariants, useProductQuantity } from './useProduct';
 export { useCarrito } from './useCarrito';
 export { useCheckout } from './useCheckout';
+
+// Hooks de tableros y marcadores
+export {
+  useTablerosMarcadores,
+  useSlidesHero,
+  useGaleriaTableros,
+} from './useTablerosMarcadores';
+
+// Hooks de pisos deportivos
+export {
+  usePisosDeportivos,
+  useHeroPisos,
+  useTiposPisos,
+  useGaleriaPisos,
+} from './usePisosDeportivos';
+
+// Hooks de marcas principales
+export { useMarcasPrincipales } from './useMarcasPrincipales';
+
+// Hooks de novedades
+export {
+  useNovedades,
+  useNovedadDetalle,
+  useNovedadesDestacadas,
+  useNovedadesRelacionadas,
+  useNovedadesEstadisticas,
+  novedadesKeys,
+} from './useNovedades';

@@ -351,19 +351,19 @@ export const ProfessionalEquipmentPage = () => {
                       key={equipment.id}
                       equipment={equipment}
                       onQuoteRequest={handleQuoteRequest}
-                      onClick={() => handleCardClick(equipment.id)}
+                      onClick={() => handleCardClick(String(equipment.id))}
                     />
                   ))}
                 </div>
 
                 {/* Desktop: Grid de tarjetas */}
-                <div className="hidden lg:grid lg:grid-cols-2 xl:grid-cols-3 gap-5">
+                <div className="hidden lg:grid lg:grid-cols-3 xl:grid-cols-4 gap-5">
                   {equipamientoFiltrado.map((equipment) => (
                     <ProfessionalEquipmentCardLarge
                       key={equipment.id}
                       equipment={equipment}
                       onQuoteRequest={handleQuoteRequest}
-                      onClick={() => handleCardClick(equipment.id)}
+                      onClick={() => handleCardClick(String(equipment.id))}
                     />
                   ))}
                 </div>

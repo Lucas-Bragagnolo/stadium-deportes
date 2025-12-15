@@ -22,6 +22,11 @@ interface SearchBarProps {
   isMobile?: boolean;
 }
 
+// Cache simple para productos (evitar llamadas repetidas a la API)
+let productosCache: Producto[] | null = null;
+let cacheTimestamp = 0;
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutos
+
 export const SearchBar = ({ 
   placeholder = "Buscar productos...", 
   className = "",
@@ -58,15 +63,45 @@ export const SearchBar = ({
     }
 
     setIsLoading(true);
+    const searchLower = searchQuery.toLowerCase();
     
     try {
-      // Buscar productos
-      const productResponse = await productService.getProducts({
-        search: searchQuery,
-        limit: 5,
+      console.log('[SearchBar] Iniciando búsqueda para:', searchQuery);
+      
+      // Usar caché si está disponible y no ha expirado
+      const now = Date.now();
+      let productos: Producto[] = [];
+      
+      if (productosCache && (now - cacheTimestamp) < CACHE_DURATION) {
+        console.log('[SearchBar] Usando caché de productos');
+        productos = productosCache;
+      } else {
+        // Obtener todos los productos (la API no soporta búsqueda, filtramos localmente)
+        console.log('[SearchBar] Obteniendo productos de la API');
+        const productResponse = await productService.getProducts({
+          limit: 100, // Obtener más productos para filtrar localmente
+        });
+        productos = productResponse.data || [];
+        productosCache = productos;
+        cacheTimestamp = now;
+      }
+
+      console.log('[SearchBar] Productos disponibles:', productos.length);
+
+      // Filtrar productos localmente por el término de búsqueda
+      const filteredProducts = productos.filter((producto: Producto) => {
+        const nombre = producto.nombre?.toLowerCase() || '';
+        const descripcion = producto.descripcion?.toLowerCase() || '';
+        const marca = producto.marca?.nombre?.toLowerCase() || '';
+        const categorias = producto.categorias?.map(c => c.nombre.toLowerCase()).join(' ') || '';
+        
+        return nombre.includes(searchLower) || 
+               descripcion.includes(searchLower) || 
+               marca.includes(searchLower) ||
+               categorias.includes(searchLower);
       });
 
-      const productResults: SearchResult[] = productResponse.data.map((producto: Producto) => ({
+      const productResults: SearchResult[] = filteredProducts.slice(0, 5).map((producto: Producto) => ({
         type: 'producto' as const,
         id: String(producto.id),
         nombre: producto.nombre,
@@ -75,8 +110,9 @@ export const SearchBar = ({
         categoria: producto.categorias?.[0]?.nombre,
       }));
 
+      console.log('[SearchBar] Productos encontrados después del filtrado:', productResults.length);
+
       // Buscar en equipamiento profesional (local)
-      const searchLower = searchQuery.toLowerCase();
       const equipmentResults: SearchResult[] = EQUIPAMIENTO_PROFESIONAL
         .filter(equip => 
           equip.nombre.toLowerCase().includes(searchLower) ||
@@ -86,16 +122,21 @@ export const SearchBar = ({
         .slice(0, 3)
         .map((equip: EquipamientoProfesional) => ({
           type: 'equipamiento' as const,
-          id: equip.id,
+          id: String(equip.id),
           nombre: equip.nombre,
           imagen: equip.imagenes?.[0],
           categoria: equip.categoria === 'jirafas' ? 'Jirafas Profesionales' : 'Tableros y Marcadores',
         }));
 
-      setResults([...productResults, ...equipmentResults]);
+      console.log('[SearchBar] Equipamiento encontrado:', equipmentResults.length);
+
+      const allResults = [...productResults, ...equipmentResults];
+      console.log('[SearchBar] Total resultados:', allResults.length);
+      
+      setResults(allResults);
       setShowResults(true);
     } catch (error) {
-      console.error('Error en búsqueda:', error);
+      console.error('[SearchBar] Error en búsqueda:', error);
       setResults([]);
     } finally {
       setIsLoading(false);

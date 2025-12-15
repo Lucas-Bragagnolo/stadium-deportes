@@ -4,31 +4,37 @@
  */
 
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { deporteService } from '../services/deporteService';
 import { queryKeys } from '../types/api';
+import type { DeporteInfo } from '../types/api';
 
 /**
  * Hook para obtener todos los deportes
  */
 export const useDeportes = (enabled = true) => {
-  return useQuery({
+  const query = useQuery({
     queryKey: queryKeys.deportes.list(),
     queryFn: () => deporteService.getDeportes(),
     enabled,
     staleTime: 30 * 60 * 1000, // 30 minutos
   });
-};
 
-/**
- * Hook para obtener deportes con conteo de productos
- */
-export const useDeportesWithCount = (enabled = true) => {
-  return useQuery({
-    queryKey: [...queryKeys.deportes.list(), 'withCount'],
-    queryFn: () => deporteService.getDeportesWithCount(),
-    enabled,
-    staleTime: 30 * 60 * 1000,
-  });
+  // Separar deportes principales y no principales
+  const { deportesPrincipales, deportesOtros } = useMemo(() => {
+    const deportes = query.data?.deportes || [];
+    return {
+      deportesPrincipales: deportes.filter((d: DeporteInfo) => d.principal),
+      deportesOtros: deportes.filter((d: DeporteInfo) => !d.principal),
+    };
+  }, [query.data]);
+
+  return {
+    ...query,
+    deportesPrincipales,
+    deportesOtros,
+    allDeportes: query.data?.deportes || [],
+  };
 };
 
 export default useDeportes;

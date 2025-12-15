@@ -9,30 +9,29 @@ interface UseProductVariantsOptions {
 export const useProductVariants = (product: Producto, options: UseProductVariantsOptions = {}) => {
   const { initialVariantId } = options;
 
-  // Función para encontrar la variante inicial
-  const getInitialVariant = (): Variante | undefined => {
-    // Si hay un initialVariantId, intentar encontrar esa variante
-    if (initialVariantId && product.variantes) {
-      const varianteInicial = product.variantes.find(v => v.id === initialVariantId);
-      if (varianteInicial) {
-        return varianteInicial;
-      }
-    }
-    // Fallback: seleccionar la primera variante con stock o la primera en general
-    return product.variantes?.find(variant => variant.stock > 0) || product.variantes?.[0];
-  };
+  // Estado para la variante seleccionada
+  const [selectedVariant, setSelectedVariant] = useState<Variante | undefined>(undefined);
 
-  const [selectedVariant, setSelectedVariant] = useState<Variante | undefined>(getInitialVariant);
-
-  // Actualizar la variante seleccionada cuando cambie el initialVariantId
+  // Actualizar la variante seleccionada cuando cambie el producto o initialVariantId
   useEffect(() => {
-    if (initialVariantId && product.variantes) {
+    if (!product.variantes || product.variantes.length === 0) {
+      setSelectedVariant(undefined);
+      return;
+    }
+
+    // Si hay un initialVariantId, intentar encontrar esa variante
+    if (initialVariantId) {
       const varianteInicial = product.variantes.find(v => v.id === initialVariantId);
       if (varianteInicial) {
         setSelectedVariant(varianteInicial);
+        return;
       }
     }
-  }, [initialVariantId, product.variantes]);
+
+    // Fallback: seleccionar la primera variante con stock o la primera en general
+    const defaultVariant = product.variantes.find(variant => variant.stock > 0) || product.variantes[0];
+    setSelectedVariant(defaultVariant);
+  }, [initialVariantId, product.variantes, product.id]);
 
   // Calcular stock disponible según la variante seleccionada
   const availableStock = useMemo(() => {

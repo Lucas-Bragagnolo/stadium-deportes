@@ -220,6 +220,7 @@ export const productService = {
       // La API de detalle devuelve { success: true, data: Producto }
       const rawResponse = await apiClient.get<ApiProductDetailResponse>(ENDPOINTS.productDetail, { id });
       console.log('[ProductService] Product detail response:', rawResponse);
+      console.log('[ProductService] Product variantes:', rawResponse.data?.variantes);
       
       // Verificar que la respuesta sea exitosa y tenga datos
       if (!rawResponse.success || !rawResponse.data) {

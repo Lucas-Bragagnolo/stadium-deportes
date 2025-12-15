@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { ToastContainer } from '../ui/Toast';
+import { FloatingButtons } from '../ui/FloatingButtons';
 
 interface LayoutProps {
   children: ReactNode;
@@ -21,6 +22,12 @@ export const Layout = ({ children, className = '' }: LayoutProps) => {
       
       {/* Sistema de notificaciones */}
       <ToastContainer />
+      
+      {/* Botones flotantes: WhatsApp y Scroll to Top */}
+      <FloatingButtons 
+        whatsappNumber="5492325420041" 
+        whatsappMessage="¡Hola! Me gustaría hacer una consulta sobre Stadium Deportes."
+      />
     </div>
   );
 };

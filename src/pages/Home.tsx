@@ -1,114 +1,194 @@
+import { useRef } from 'react';
 import { HeroSlider } from '../components/home/HeroSlider';
 import { DeportesCarousel } from '../components/home/DeportesCarousel';
 import { ProjectHeroCarousel } from '../components/home/FlooringPartners';
 import { BrandsMarquee } from '../components/home/BrandsMarquee';
-import { AnimatedSection } from '../components/ui/AnimatedSection';
 import FeaturedProducts from '../components/home/FeaturedProducts';
+import { CategoryProducts } from '../components/home/CategoryProducts';
 import { productosMock } from '../data/productosMock';
+import { gsap } from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Send, Package, Shield, Headphones, CreditCard, ArrowRight } from 'lucide-react';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export const Home = () => {
+  const newsletterRef = useRef<HTMLDivElement>(null);
+  const trustRef = useRef<HTMLDivElement>(null);
+
+  // Animaciones para Newsletter
+  useGSAP(() => {
+    if (!newsletterRef.current) return;
+
+    gsap.fromTo('.newsletter-content > *', 
+      { opacity: 0, y: 30 },
+      { 
+        opacity: 1, 
+        y: 0, 
+        duration: 0.6,
+        stagger: 0.1,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: newsletterRef.current,
+          start: 'top 80%',
+        }
+      }
+    );
+  }, { scope: newsletterRef });
+
+  // Animaciones para Trust Indicators
+  useGSAP(() => {
+    if (!trustRef.current) return;
+
+    gsap.fromTo('.trust-item', 
+      { opacity: 0, y: 40, scale: 0.9 },
+      { 
+        opacity: 1, 
+        y: 0, 
+        scale: 1,
+        duration: 0.5,
+        stagger: 0.1,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: trustRef.current,
+          start: 'top 85%',
+        }
+      }
+    );
+  }, { scope: trustRef });
+
   return (
-    <div className="min-h-screen">
-      {/* slider */}
+    <div className="min-h-screen bg-white overflow-x-hidden">
+      {/* Hero Slider - Full Screen */}
       <HeroSlider />
       
-      {/*Deportes */}
-      <AnimatedSection animation="fade-up" delay={0.2}>
-        <DeportesCarousel />
-      </AnimatedSection>
+      {/* Deportes Carousel */}
+      <DeportesCarousel />
 
-      {/* Marcas */}
-      <AnimatedSection animation="fade-in" delay={0.4}>
-        <BrandsMarquee />
-      </AnimatedSection>
+      {/* Artículos por Categoría */}
+      <CategoryProducts maxProducts={8} />
 
+      {/* Marcas Marquee - Dark Section */}
+      <BrandsMarquee />
             
-      {/* Estadios  */}
-      <AnimatedSection animation="slide-left" delay={0.6}>
-        <ProjectHeroCarousel />
-      </AnimatedSection>
+      {/* Proyectos/Estadios */}
+      <ProjectHeroCarousel />
 
-      {/* Productos destacados  */}
-      <AnimatedSection animation="slide-left" delay={0.6}>
-        <FeaturedProducts productos={productosMock} />
-      </AnimatedSection>
+      {/* Productos Destacados */}
+      <FeaturedProducts productos={productosMock} />
 
-      
-      {/* Newsletter Subscription */}
-      <section className="py-16 bg-gradient-to-r from-primary-600 to-primary-700">
-        <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-bold font-display text-white mb-4">
-              ¡Mantente al día con las novedades!
+      {/* Newsletter Subscription - Diseño moderno */}
+      <section ref={newsletterRef} className="relative py-20 md:py-28 overflow-hidden">
+        {/* Fondo con gradiente */}
+        <div className="absolute inset-0 bg-primary-500" />
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+          }} />
+        </div>
+        
+        {/* Elementos decorativos flotantes */}
+        <div className="absolute top-10 left-10 w-32 h-32 bg-white/10 rounded-full blur-2xl animate-pulse" />
+        <div className="absolute bottom-10 right-10 w-40 h-40 bg-black/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="newsletter-content max-w-3xl mx-auto text-center">
+            {/* Badge */}
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-white/80 text-sm font-semibold uppercase tracking-wider mb-6 backdrop-blur-sm border border-white/20">
+              <Send size={14} />
+              Newsletter exclusivo
+            </span>
+
+            {/* Título */}
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-display uppercase text-white mb-4 leading-tight">
+              ¡MANTENTE AL DÍA CON LAS NOVEDADES!
             </h2>
-            <p className="text-xl text-primary-100 mb-8">
-              Suscríbete a nuestro newsletter y recibe ofertas exclusivas, nuevos productos y tips de basketball
+            
+            {/* Descripción */}
+            <p className="text-lg sm:text-xl text-white/80 mb-10 max-w-xl mx-auto">
+              Suscríbete y recibe ofertas exclusivas, nuevos productos y tips para mejorar tu rendimiento
             </p>
             
-            <form className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
-              <input
-                type="email"
-                placeholder="Ingresa tu email"
-                className="flex-1 px-4 py-3 rounded-lg border border-primary-300 focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent"
-                required
-              />
+            {/* Formulario */}
+            <form className="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto">
+              <div className="relative flex-1">
+                <input
+                  type="email"
+                  placeholder="Ingresa tu email"
+                  className="w-full px-6 py-4 rounded-full bg-white/10 backdrop-blur-sm border border-white/30 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent transition-all duration-300"
+                  required
+                />
+              </div>
               <button
                 type="submit"
-                className="bg-white text-primary-600 px-6 py-3 rounded-lg font-semibold hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-primary-600 transition-colors"
+                className="group inline-flex items-center justify-center gap-2 bg-secondary-900 text-white px-8 py-4 rounded-full font-bold hover:bg-secondary-800 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-primary-500 transition-all duration-300 hover:shadow-xl hover:shadow-black/20 hover:scale-105"
               >
-                Suscribirse
+                <span>Suscribirse</span>
+                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
               </button>
             </form>
             
-            <p className="text-primary-200 text-sm mt-4">
-              No enviamos spam. Puedes cancelar tu suscripción en cualquier momento.
+            {/* Disclaimer */}
+            <p className="text-white/50 text-sm mt-6">
+              ✓ No enviamos spam · ✓ Cancelar en cualquier momento · ✓ 100% gratis
             </p>
           </div>
         </div>
       </section>
       
-      {/* Trust Indicators */}
-      <section className="py-12 bg-white">
+      {/* Trust Indicators - Diseño premium */}
+      <section ref={trustRef} className="py-16 md:py-24 bg-white">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <div className="flex flex-col items-center">
-              <div className="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mb-4">
-                <svg className="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                </svg>
+          {/* Header */}
+          <div className="text-center mb-12 md:mb-16">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-secondary-100 text-secondary-700 text-sm font-semibold uppercase tracking-wider mb-4">
+              ¿Por qué elegirnos?
+            </span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-display uppercase text-secondary-900 mb-4">
+              LA MEJOR EXPERIENCIA DE COMPRA
+            </h2>
+            <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">
+              Nos comprometemos a brindarte el mejor servicio y productos de calidad premium
+            </p>
+          </div>
+
+          {/* Grid de beneficios */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            {/* Envío Gratis */}
+            <div className="trust-item group p-6 md:p-8 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-xl hover:border-primary-200 transition-all duration-500 hover:-translate-y-1">
+              <div className="w-14 h-14 md:w-16 md:h-16 bg-primary-500 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-primary-500/30 group-hover:scale-110 transition-transform duration-500">
+                <Package className="w-7 h-7 md:w-8 md:h-8 text-white" />
               </div>
-              <h3 className="font-semibold text-secondary-900 mb-2">Envío Gratis</h3>
-              <p className="text-secondary-600 text-sm">En compras mayores a $50.000</p>
+              <h3 className="font-bold text-secondary-900 text-lg md:text-xl mb-2">Envío Gratis</h3>
+              <p className="text-gray-600 text-sm md:text-base leading-relaxed">En compras mayores a $50.000 a todo el país</p>
             </div>
             
-            <div className="flex flex-col items-center">
-              <div className="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mb-4">
-                <svg className="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+            {/* Garantía */}
+            <div className="trust-item group p-6 md:p-8 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-xl hover:border-primary-200 transition-all duration-500 hover:-translate-y-1">
+              <div className="w-14 h-14 md:w-16 md:h-16 bg-secondary-900 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-secondary-900/30 group-hover:scale-110 transition-transform duration-500">
+                <Shield className="w-7 h-7 md:w-8 md:h-8 text-white" />
               </div>
-              <h3 className="font-semibold text-secondary-900 mb-2">Garantía</h3>
-              <p className="text-secondary-600 text-sm">Productos con garantía oficial</p>
+              <h3 className="font-bold text-secondary-900 text-lg md:text-xl mb-2">Garantía Oficial</h3>
+              <p className="text-gray-600 text-sm md:text-base leading-relaxed">Todos nuestros productos con garantía de fábrica</p>
             </div>
             
-            <div className="flex flex-col items-center">
-              <div className="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mb-4">
-                <svg className="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
-                </svg>
+            {/* Soporte */}
+            <div className="trust-item group p-6 md:p-8 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-xl hover:border-primary-200 transition-all duration-500 hover:-translate-y-1">
+              <div className="w-14 h-14 md:w-16 md:h-16 bg-primary-500 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-primary-500/30 group-hover:scale-110 transition-transform duration-500">
+                <Headphones className="w-7 h-7 md:w-8 md:h-8 text-white" />
               </div>
-              <h3 className="font-semibold text-secondary-900 mb-2">Soporte 24/7</h3>
-              <p className="text-secondary-600 text-sm">Atención al cliente siempre disponible</p>
+              <h3 className="font-bold text-secondary-900 text-lg md:text-xl mb-2">Soporte 24/7</h3>
+              <p className="text-gray-600 text-sm md:text-base leading-relaxed">Atención personalizada siempre disponible</p>
             </div>
             
-            <div className="flex flex-col items-center">
-              <div className="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mb-4">
-                <svg className="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                </svg>
+            {/* Pagos */}
+            <div className="trust-item group p-6 md:p-8 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-xl hover:border-primary-200 transition-all duration-500 hover:-translate-y-1">
+              <div className="w-14 h-14 md:w-16 md:h-16 bg-secondary-900 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-secondary-900/30 group-hover:scale-110 transition-transform duration-500">
+                <CreditCard className="w-7 h-7 md:w-8 md:h-8 text-white" />
               </div>
-              <h3 className="font-semibold text-secondary-900 mb-2">Pagos Seguros</h3>
-              <p className="text-secondary-600 text-sm">Transacciones 100% seguras</p>
+              <h3 className="font-bold text-secondary-900 text-lg md:text-xl mb-2">Pagos Seguros</h3>
+              <p className="text-gray-600 text-sm md:text-base leading-relaxed">Transacciones 100% seguras y encriptadas</p>
             </div>
           </div>
         </div>

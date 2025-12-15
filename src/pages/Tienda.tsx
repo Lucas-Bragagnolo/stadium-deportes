@@ -13,9 +13,12 @@ import {
 } from 'lucide-react';
 
 import { useProducts } from '../hooks/useProducts';
+import { useProfessionalEquipment } from '../hooks/useProfessionalEquipment';
 import { flattenProductsWithVariants, type ProductoAplanado } from '../utils/productVariants';
 import { ProductCard } from '../components/ui/ProductCard';
+import { EquipmentCard } from '../components/ui/EquipmentCard';
 import { Loader } from '../components/ui/Loader';
+import type { EquipamientoProfesional } from '../data/professionalEquipment';
 import './Tienda.css';
 
 // Tipos para el sistema de filtrado
@@ -35,6 +38,11 @@ interface SortOption {
   value: string;
   label: string;
 }
+
+// Tipo unificado para productos y equipamientos en la lista
+type ItemTienda = 
+  | { type: 'producto'; data: ProductoAplanado }
+  | { type: 'equipamiento'; data: EquipamientoProfesional };
 
 // Opciones de ordenamiento
 const SORT_OPTIONS: SortOption[] = [
@@ -120,6 +128,11 @@ export const Tienda: React.FC = () => {
     }
   }, [priceRange, productosAplanados.length]);
 
+  // Scroll al inicio cuando cambia la página
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage]);
+
   // Productos filtrados (usando productos aplanados)
   const filteredProducts = useMemo((): ProductoAplanado[] => {
     let productos = [...productosAplanados];
@@ -187,51 +200,154 @@ export const Tienda: React.FC = () => {
     return productos;
   }, [deporte, marca, categoria, coleccion, filters]);
 
-  // Productos ordenados
-  const sortedProducts = useMemo(() => {
-    const productos = [...filteredProducts];
+  // Determinar el deporte para filtrar equipamiento (desde URL o filtros)
+  const deporteParaEquipamiento = useMemo(() => {
+    if (deporte) return deporte;
+    if (filters.deportes.length > 0) return filters.deportes[0];
+    return undefined;
+  }, [deporte, filters.deportes]);
+
+  // Obtener equipamientos profesionales desde la API
+  const { data: equipmentResponse, isLoading: isLoadingEquipment } = useProfessionalEquipment({
+    deporte: deporteParaEquipamiento,
+    disponible: true,
+  });
+
+  // Equipamientos profesionales filtrados
+  const filteredEquipment = useMemo((): EquipamientoProfesional[] => {
+    if (!equipmentResponse?.data) return [];
+    
+    let equipamientos = [...equipmentResponse.data];
+
+    // Filtrar por parámetros de URL
+    if (deporte) {
+      equipamientos = equipamientos.filter(e => 
+        e.deporte?.toLowerCase() === deporte.toLowerCase()
+      );
+    }
+    if (categoria) {
+      equipamientos = equipamientos.filter(e => 
+        e.categoria?.toLowerCase() === categoria.toLowerCase()
+      );
+    }
+
+    // Aplicar filtros adicionales de deportes
+    if (filters.deportes.length > 0) {
+      equipamientos = equipamientos.filter(e => 
+        e.deporte && filters.deportes.some(d => 
+          d.toLowerCase() === e.deporte?.toLowerCase()
+        )
+      );
+    }
+
+    // Aplicar filtros adicionales de categorías
+    if (filters.categorias.length > 0) {
+      equipamientos = equipamientos.filter(e => 
+        e.categoria && filters.categorias.some(c => 
+          c.toLowerCase() === e.categoria?.toLowerCase()
+        )
+      );
+    }
+
+    // Filtro de disponibilidad (stock)
+    if (filters.soloConStock) {
+      equipamientos = equipamientos.filter(e => e.disponible);
+    }
+
+    return equipamientos;
+  }, [equipmentResponse?.data, deporte, categoria, filters.deportes, filters.categorias, filters.soloConStock]);
+
+  // Combinar productos y equipamientos en una lista unificada
+  const combinedItems = useMemo((): ItemTienda[] => {
+    const productItems: ItemTienda[] = filteredProducts.map(p => ({ type: 'producto' as const, data: p }));
+    const equipmentItems: ItemTienda[] = filteredEquipment.map(e => ({ type: 'equipamiento' as const, data: e }));
+    return [...productItems, ...equipmentItems];
+  }, [filteredProducts, filteredEquipment]);
+
+  // Helper para obtener precio de un item (equipamiento no tiene precio, va al final en ordenamiento por precio)
+  const getItemPrice = (item: ItemTienda): number => {
+    if (item.type === 'producto') {
+      return item.data.precioDeDescuento || item.data.precio;
+    }
+    return Infinity; // Equipamientos van al final en ordenamiento por precio
+  };
+
+  // Helper para obtener nombre de un item
+  const getItemName = (item: ItemTienda): string => {
+    return item.data.nombre;
+  };
+
+  // Items ordenados (productos + equipamientos mezclados)
+  const sortedItems = useMemo((): ItemTienda[] => {
+    const items = [...combinedItems];
     
     switch (sortBy) {
       case 'price-asc':
-        return productos.sort((a, b) => 
-          (a.precioDeDescuento || a.precio) - (b.precioDeDescuento || b.precio)
-        );
+        return items.sort((a, b) => getItemPrice(a) - getItemPrice(b));
       case 'price-desc':
-        return productos.sort((a, b) => 
-          (b.precioDeDescuento || b.precio) - (a.precioDeDescuento || a.precio)
-        );
+        // Para precio desc, equipamientos van primero (consultar precio)
+        return items.sort((a, b) => {
+          const priceA = getItemPrice(a);
+          const priceB = getItemPrice(b);
+          if (priceA === Infinity && priceB === Infinity) return 0;
+          if (priceA === Infinity) return -1;
+          if (priceB === Infinity) return 1;
+          return priceB - priceA;
+        });
       case 'name-asc':
-        return productos.sort((a, b) => a.nombre.localeCompare(b.nombre));
+        return items.sort((a, b) => getItemName(a).localeCompare(getItemName(b)));
       case 'name-desc':
-        return productos.sort((a, b) => b.nombre.localeCompare(a.nombre));
+        return items.sort((a, b) => getItemName(b).localeCompare(getItemName(a)));
       case 'newest':
-        return productos.sort((a, b) => 
-          new Date(b.fechaDeCreacion).getTime() - new Date(a.fechaDeCreacion).getTime()
-        );
+        return items.sort((a, b) => {
+          // Equipamientos no tienen fecha, van al final
+          if (a.type === 'equipamiento' && b.type === 'equipamiento') return 0;
+          if (a.type === 'equipamiento') return 1;
+          if (b.type === 'equipamiento') return -1;
+          return new Date(b.data.fechaDeCreacion).getTime() - new Date(a.data.fechaDeCreacion).getTime();
+        });
       case 'stock':
-        return productos.sort((a, b) => b.stock - a.stock);
+        return items.sort((a, b) => {
+          // Equipamientos siempre disponibles, van primero
+          if (a.type === 'equipamiento' && b.type === 'equipamiento') return 0;
+          if (a.type === 'equipamiento') return -1;
+          if (b.type === 'equipamiento') return 1;
+          return b.data.stock - a.data.stock;
+        });
       default: // relevance
-        return productos.sort((a, b) => {
+        return items.sort((a, b) => {
           // Productos destacados primero
-          if (a.destacado && !b.destacado) return -1;
-          if (!a.destacado && b.destacado) return 1;
-          // Luego por stock
-          if (a.stock > 0 && b.stock === 0) return -1;
-          if (a.stock === 0 && b.stock > 0) return 1;
+          if (a.type === 'producto' && b.type === 'producto') {
+            if (a.data.destacado && !b.data.destacado) return -1;
+            if (!a.data.destacado && b.data.destacado) return 1;
+            if (a.data.stock > 0 && b.data.stock === 0) return -1;
+            if (a.data.stock === 0 && b.data.stock > 0) return 1;
+          }
+          // Equipamientos después de productos destacados pero antes de productos sin stock
+          if (a.type === 'equipamiento' && b.type === 'producto') {
+            if (b.data.destacado) return 1;
+            if (b.data.stock === 0) return -1;
+            return 0;
+          }
+          if (a.type === 'producto' && b.type === 'equipamiento') {
+            if (a.data.destacado) return -1;
+            if (a.data.stock === 0) return 1;
+            return 0;
+          }
           return 0;
         });
     }
-  }, [filteredProducts, sortBy]);
+  }, [combinedItems, sortBy]);
 
-  // Paginación
-  const paginatedProducts = useMemo(() => {
+  // Paginación de items combinados
+  const paginatedItems = useMemo(() => {
     const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-    return sortedProducts.slice(startIndex, startIndex + ITEMS_PER_PAGE);
-  }, [sortedProducts, currentPage]);
+    return sortedItems.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  }, [sortedItems, currentPage]);
 
-  const totalPages = Math.ceil(sortedProducts.length / ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(sortedItems.length / ITEMS_PER_PAGE);
 
-  // Opciones disponibles para filtros (basadas en productos visibles)
+  // Opciones disponibles para filtros (basadas en productos y equipamientos)
   const availableOptions = useMemo(() => {
     const deportes = new Set<string>();
     const marcas = new Set<string>();
@@ -239,6 +355,7 @@ export const Tienda: React.FC = () => {
     const colecciones = new Set<string>();
     const atributos: Record<string, Set<string>> = {};
 
+    // Agregar opciones de productos
     filteredProducts.forEach(producto => {
       if (producto.deporte) deportes.add(producto.deporte);
       if (producto.marca) marcas.add(producto.marca.nombre);
@@ -253,6 +370,14 @@ export const Tienda: React.FC = () => {
       });
     });
 
+    // Agregar opciones de equipamiento profesional
+    if (equipmentResponse?.data) {
+      equipmentResponse.data.forEach(equip => {
+        if (equip.deporte) deportes.add(equip.deporte);
+        if (equip.categoria) categorias.add(equip.categoria);
+      });
+    }
+
     return {
       deportes: Array.from(deportes).sort(),
       marcas: Array.from(marcas).sort(),
@@ -262,7 +387,7 @@ export const Tienda: React.FC = () => {
         Object.entries(atributos).map(([key, values]) => [key, Array.from(values).sort()])
       )
     };
-  }, [filteredProducts]);
+  }, [filteredProducts, equipmentResponse?.data]);
 
   // Manejar cambios en filtros
   const handleFilterChange = useCallback((
@@ -635,30 +760,6 @@ export const Tienda: React.FC = () => {
             </div>
           </FilterSection>
 
-          {/* Atributos dinámicos */}
-          {Object.entries(availableOptions.atributos).map(([atributo, valores]) => (
-            <FilterSection key={atributo} title={atributo}>
-              <CheckboxGroup
-                options={valores}
-                selectedValues={filters.atributos[atributo] || []}
-                onChange={(value) => {
-                  const currentValues = filters.atributos[atributo] || [];
-                  const newValues = currentValues.includes(value)
-                    ? currentValues.filter(v => v !== value)
-                    : [...currentValues, value];
-                  
-                  setFilters(prev => ({
-                    ...prev,
-                    atributos: {
-                      ...prev.atributos,
-                      [atributo]: newValues
-                    }
-                  }));
-                }}
-              />
-            </FilterSection>
-          ))}
-
           {/* Limpiar filtros */}
           <button
             onClick={clearFilters}
@@ -719,7 +820,7 @@ export const Tienda: React.FC = () => {
                       Filtros
                     </button>
                     <span className="text-sm text-gray-600">
-                      Mostrando {paginatedProducts.length} de {sortedProducts.length} productos
+                      Mostrando {paginatedItems.length} de {sortedItems.length} resultados
                     </span>
                   </div>
                 </div>
@@ -800,6 +901,34 @@ export const Tienda: React.FC = () => {
                         </button>
                       </span>
                     ))}
+                    {filters.categorias.map(categoria => (
+                      <span
+                        key={categoria}
+                        className="inline-flex items-center gap-1 px-3 py-1 text-xs font-medium bg-purple-100 text-purple-800 rounded-full"
+                      >
+                        {categoria}
+                        <button
+                          onClick={() => handleFilterChange('categorias', categoria, true)}
+                          className="hover:bg-purple-200 rounded-full p-0.5"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                    {filters.colecciones.map(coleccion => (
+                      <span
+                        key={coleccion}
+                        className="inline-flex items-center gap-1 px-3 py-1 text-xs font-medium bg-pink-100 text-pink-800 rounded-full"
+                      >
+                        {coleccion}
+                        <button
+                          onClick={() => handleFilterChange('colecciones', coleccion, true)}
+                          className="hover:bg-pink-200 rounded-full p-0.5"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
                     {filters.soloConStock && (
                       <span className="inline-flex items-center gap-1 px-3 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
                         <Package className="w-3 h-3" />
@@ -830,23 +959,27 @@ export const Tienda: React.FC = () => {
             </div>
 
             {/* Loading State */}
-            {isLoading && (
+            {(isLoading || isLoadingEquipment) && (
               <div className="flex items-center justify-center py-12">
                 <Loader />
               </div>
             )}
 
-            {/* Products Grid */}
-            {!isLoading && (
+            {/* Items Grid (Productos + Equipamientos mezclados) */}
+            {!isLoading && !isLoadingEquipment && (
               <>
-                {paginatedProducts.length > 0 ? (
+                {paginatedItems.length > 0 ? (
                   <>
                     {/* Vista lista para mobile */}
                     <div className={`sm:hidden mb-8 fade-in ${viewMode === 'list' ? 'block' : 'hidden'}`}>
                       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden divide-y divide-gray-100">
-                        {paginatedProducts.map(producto => (
-                          <div key={producto.id} className="product-card filter-transition">
-                            <ProductCard product={producto} layout="list" />
+                        {paginatedItems.map(item => (
+                          <div key={item.type === 'producto' ? `p-${item.data.id}` : `e-${item.data.id}`} className="filter-transition">
+                            {item.type === 'producto' ? (
+                              <ProductCard product={item.data} layout="list" />
+                            ) : (
+                              <EquipmentCard equipment={item.data} layout="list" />
+                            )}
                           </div>
                         ))}
                       </div>
@@ -855,9 +988,13 @@ export const Tienda: React.FC = () => {
                     {/* Vista grid para mobile (cuando se selecciona) */}
                     <div className={`sm:hidden mb-8 fade-in ${viewMode === 'grid' ? 'block' : 'hidden'}`}>
                       <div className="grid grid-cols-2 gap-3">
-                        {paginatedProducts.map(producto => (
-                          <div key={producto.id} className="product-card filter-transition">
-                            <ProductCard product={producto} layout="grid" />
+                        {paginatedItems.map(item => (
+                          <div key={item.type === 'producto' ? `p-${item.data.id}` : `e-${item.data.id}`} className="filter-transition">
+                            {item.type === 'producto' ? (
+                              <ProductCard product={item.data} layout="grid" />
+                            ) : (
+                              <EquipmentCard equipment={item.data} layout="grid" />
+                            )}
                           </div>
                         ))}
                       </div>
@@ -866,9 +1003,13 @@ export const Tienda: React.FC = () => {
                     {/* Vista grid para tablet/desktop (siempre grid) */}
                     <div className="hidden sm:block products-grid mb-8 fade-in">
                       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                        {paginatedProducts.map(producto => (
-                          <div key={producto.id} className="product-card filter-transition">
-                            <ProductCard product={producto} layout="grid" />
+                        {paginatedItems.map(item => (
+                          <div key={item.type === 'producto' ? `p-${item.data.id}` : `e-${item.data.id}`} className="filter-transition">
+                            {item.type === 'producto' ? (
+                              <ProductCard product={item.data} layout="grid" />
+                            ) : (
+                              <EquipmentCard equipment={item.data} layout="grid" />
+                            )}
                           </div>
                         ))}
                       </div>
@@ -880,7 +1021,7 @@ export const Tienda: React.FC = () => {
                       <Package className="w-16 h-16 mx-auto text-gray-400" />
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                      No se encontraron productos
+                      No se encontraron resultados
                     </h3>
                     <p className="text-gray-600 mb-4">
                       Intentá ajustar los filtros o explorar otras categorías
