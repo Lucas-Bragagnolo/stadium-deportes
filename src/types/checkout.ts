@@ -5,6 +5,7 @@ export interface DatosContacto {
   telefono?: string;
   recibirOfertas: boolean;
   recibirWhatsApp: boolean;
+  crearCuenta: boolean;
 }
 
 export interface DatosDireccionEntrega {
@@ -172,6 +173,8 @@ export interface ResumenCheckoutProps {
   onEditarCarrito: () => void;
   onProcederPago?: () => void;
   formularioCompleto?: boolean;
+  datosContacto?: DatosContacto;
+  datosDireccion?: DatosDireccion;
 }
 
 // Tipos para cuotas de tarjeta

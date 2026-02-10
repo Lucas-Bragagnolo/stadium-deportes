@@ -1,16 +1,20 @@
 import React, { useState } from 'react';
-import { 
-  ShoppingBag, 
-  Edit3, 
-  Truck, 
-  Tag, 
-  X, 
+import { Wallet } from '@mercadopago/sdk-react';
+import {
+  ShoppingBag,
+  Edit3,
+  Truck,
+  Tag,
+  X,
   Plus,
   Minus,
   ArrowRight,
-  Shield
+  Shield,
+  Loader2,
+  AlertCircle
 } from 'lucide-react';
 import { useCarrito } from '../../hooks/useCarrito';
+import { useMercadoPago } from '../../hooks/useMercadoPago';
 import type { ResumenCheckoutProps } from '../../types/checkout';
 
 export const ResumenCheckout: React.FC<ResumenCheckoutProps> = ({
@@ -18,16 +22,24 @@ export const ResumenCheckout: React.FC<ResumenCheckoutProps> = ({
   cuponAplicado,
   onAplicarCupon,
   onEditarCarrito,
-  onProcederPago,
-  formularioCompleto = false
+  formularioCompleto = false,
+  datosContacto,
+  datosDireccion
 }) => {
-  const { 
-    items, 
+  const {
+    items,
     obtenerSubtotal,
     obtenerDescuentoTotal,
     actualizarCantidad,
     eliminarDelCarrito
   } = useCarrito();
+
+  const {
+    preferenceId,
+    crearPreferencia,
+    isLoading: isLoadingMP,
+    error: errorMP
+  } = useMercadoPago();
 
   const [mostrarCupon, setMostrarCupon] = useState(false);
   const [codigoCupon, setCodigoCupon] = useState('');
@@ -117,7 +129,7 @@ export const ResumenCheckout: React.FC<ResumenCheckoutProps> = ({
                   <h4 className="text-sm font-medium text-gray-900 line-clamp-2">
                     {item.producto.nombre}
                   </h4>
-                  
+
                   {/* Variante */}
                   {item.variante && (
                     <p className="text-xs text-gray-500 mt-1">
@@ -144,7 +156,7 @@ export const ResumenCheckout: React.FC<ResumenCheckoutProps> = ({
                         <Plus size={12} />
                       </button>
                     </div>
-                    
+
                     <div className="text-right">
                       <div className="text-sm font-semibold text-gray-900">
                         ${(
@@ -185,8 +197,8 @@ export const ResumenCheckout: React.FC<ResumenCheckoutProps> = ({
                 onClick={() => setExpandirItems(!expandirItems)}
                 className="w-full text-sm text-primary-600 hover:text-primary-700 font-medium py-2"
               >
-                {expandirItems 
-                  ? `Mostrar menos` 
+                {expandirItems
+                  ? `Mostrar menos`
                   : `Ver ${items.length - 3} productos más`
                 }
               </button>
@@ -221,7 +233,7 @@ export const ResumenCheckout: React.FC<ResumenCheckoutProps> = ({
                       <X size={16} />
                     </button>
                   </div>
-                  
+
                   <div className="flex space-x-2">
                     <input
                       type="text"
@@ -240,11 +252,11 @@ export const ResumenCheckout: React.FC<ResumenCheckoutProps> = ({
                       Aplicar
                     </button>
                   </div>
-                  
+
                   {errorCupon && (
                     <p className="text-xs text-red-600">{errorCupon}</p>
                   )}
-                  
+
                   <div className="text-xs text-gray-500">
                     Cupones disponibles: DESCUENTO10, PRIMERACOMPRA, VERANO2024
                   </div>
@@ -309,7 +321,7 @@ export const ResumenCheckout: React.FC<ResumenCheckoutProps> = ({
                 ${total.toLocaleString()}
               </span>
             </div>
-            
+
             {descuentoTotal > 0 && (
               <div className="text-right">
                 <span className="text-sm text-green-600 font-medium">
@@ -344,32 +356,56 @@ export const ResumenCheckout: React.FC<ResumenCheckoutProps> = ({
         <div className="p-4 border-t border-gray-200 bg-white">
           <div className="space-y-4">
 
-            {/* Botón principal */}
-            <button
-              type="button"
-              disabled={!formularioCompleto}
-              className={`
-                w-full font-bold py-4 px-6 rounded-lg transition-all duration-200 flex items-center justify-center shadow-lg transform
-                ${formularioCompleto 
-                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white hover:shadow-xl hover:-translate-y-0.5 cursor-pointer' 
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                }
-              `}
-              onClick={() => {
-                if (formularioCompleto && onProcederPago) {
-                  onProcederPago();
-                } else if (!formularioCompleto) {
-                  alert('Por favor, completá todos los campos requeridos antes de continuar.');
-                } else {
-                  alert('La integración con MercadoPago estará disponible próximamente');
-                }
-              }}
-            >
-              <span className="text-lg">
-                {formularioCompleto ? 'Pagar con MercadoPago' : 'Completá los datos para continuar'}
-              </span>
-              {formularioCompleto && <ArrowRight className="h-5 w-5 ml-2" />}
-            </button>
+            {/* Error message */}
+            {errorMP && (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
+                <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-red-800 text-sm font-medium">Error al preparar el pago</p>
+                  <p className="text-red-600 text-xs">{errorMP}</p>
+                </div>
+              </div>
+            )}
+
+            {/* Wallet de MercadoPago o botón para crear preferencia */}
+            {preferenceId ? (
+              <div className="mp-wallet-container">
+                <Wallet initialization={{ preferenceId }} />
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={!formularioCompleto || isLoadingMP}
+                className={`
+                  w-full font-bold py-4 px-6 rounded-lg transition-all duration-200 flex items-center justify-center shadow-lg transform gap-2
+                  ${formularioCompleto && !isLoadingMP
+                    ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white hover:shadow-xl hover:-translate-y-0.5 cursor-pointer'
+                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  }
+                `}
+                onClick={async () => {
+                  if (formularioCompleto && datosContacto && datosDireccion && envioSeleccionado) {
+                    await crearPreferencia(datosContacto, datosDireccion, envioSeleccionado);
+                  } else if (!formularioCompleto) {
+                    alert('Por favor, completá todos los campos requeridos antes de continuar.');
+                  }
+                }}
+              >
+                {isLoadingMP ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <span className="text-lg">Preparando pago...</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-lg">
+                      {formularioCompleto ? 'Pagar con MercadoPago' : 'Completá los datos para continuar'}
+                    </span>
+                    {formularioCompleto && <ArrowRight className="h-5 w-5" />}
+                  </>
+                )}
+              </button>
+            )}
 
             {/* Métodos de pago disponibles */}
             <div className="grid grid-cols-4 gap-2 px-2">

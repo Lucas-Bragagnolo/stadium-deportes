@@ -15,11 +15,12 @@ import { validarFormularioContacto, validarFormularioDireccion } from '../utils/
 export const Checkout: React.FC = () => {
   const navigate = useNavigate();
   const { items } = useCarrito();
-  
+
   const [datosContacto, setDatosContacto] = useState<DatosContacto>({
     email: '',
     recibirOfertas: true,
-    recibirWhatsApp: true
+    recibirWhatsApp: true,
+    crearCuenta: false
   });
 
   const [datosDireccion, setDatosDireccion] = useState<DatosDireccion>({
@@ -162,6 +163,7 @@ export const Checkout: React.FC = () => {
 
   const formularioCompleto = formularioContactoValido && formularioDireccionValido && metodoEnvioValido;
 
+  // Empty cart check
   if (items.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -196,23 +198,6 @@ export const Checkout: React.FC = () => {
     return false;
   };
 
-  const handleProcederPago = () => {
-    if (!formularioCompleto) {
-      alert('Por favor, completá todos los campos requeridos antes de continuar.');
-      return;
-    }
-
-    console.log('Procesando pedido...', {
-      contacto: datosContacto,
-      direccion: datosDireccion,
-      envio: metodoEnvio,
-      cupon: cuponAplicado,
-      pago: 'mercadopago'
-    });
-
-    alert('La integración con MercadoPago estará disponible próximamente');
-  };
-
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
@@ -222,9 +207,9 @@ export const Checkout: React.FC = () => {
               onClick={() => navigate('/')}
               className="flex items-center hover:opacity-80 transition-opacity"
             >
-              <img 
-                src="/stadium-deportes/assets/logo.jpg" 
-                alt="Stadium Deportes" 
+              <img
+                src={`${import.meta.env.BASE_URL}assets/logo.jpg`}
+                alt="Stadium Deportes"
                 className="h-10 lg:h-14 w-auto object-contain"
               />
             </button>
@@ -290,7 +275,7 @@ export const Checkout: React.FC = () => {
                 titulo: 'Dirección de Entrega',
                 completado: formularioDireccionValido && pasoActivo !== 'direccion',
                 habilitado: formularioContactoValido,
-                resumen: formularioDireccionValido 
+                resumen: formularioDireccionValido
                   ? `${datosDireccion.datosEntrega.calle} ${datosDireccion.datosEntrega.numero}, ${datosDireccion.datosEntrega.ciudad}`
                   : undefined
               }}
@@ -324,7 +309,7 @@ export const Checkout: React.FC = () => {
                 titulo: 'Método de Envío',
                 completado: metodoEnvioValido && pasoActivo !== 'envio',
                 habilitado: formularioContactoValido && formularioDireccionValido,
-                resumen: metodoEnvio === 'retiro' 
+                resumen: metodoEnvio === 'retiro'
                   ? 'Retiro por el local - Gratis'
                   : metodoEnvio === 'domicilio'
                     ? 'Envío a domicilio - $2.500'
@@ -370,8 +355,9 @@ export const Checkout: React.FC = () => {
                 cuponAplicado={cuponAplicado || undefined}
                 onAplicarCupon={handleAplicarCupon}
                 onEditarCarrito={() => navigate('/carrito')}
-                onProcederPago={handleProcederPago}
                 formularioCompleto={formularioCompleto}
+                datosContacto={datosContacto}
+                datosDireccion={datosDireccion}
               />
             </div>
           </div>
@@ -400,13 +386,14 @@ export const Checkout: React.FC = () => {
               cuponAplicado={cuponAplicado || undefined}
               onAplicarCupon={handleAplicarCupon}
               onEditarCarrito={() => navigate('/carrito')}
-              onProcederPago={handleProcederPago}
               formularioCompleto={formularioCompleto}
+              datosContacto={datosContacto}
+              datosDireccion={datosDireccion}
             />
           </div>
         </div>
       </div>
-      
+
       {/* Sistema de notificaciones */}
       <ToastContainer />
     </div>
